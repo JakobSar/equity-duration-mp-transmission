@@ -1,0 +1,134 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 3. DATA %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Data}
+\label{sec:data}
+
+This section describes the equity universe and market index (Section~\ref{sec:data_equity}), the fundamentals and analyst forecasts underlying the duration measures (Section~\ref{sec:data_ibes}), and the ECB monetary policy shock series (Section~\ref{sec:data_shocks}).
+
+
+% ════════════════════════════════════════════════════════════════════
+\subsection{The Euro 500 Equity Universe}
+\label{sec:data_equity}
+
+\paragraph{Motivation.}
+The empirical design requires a broad panel of large euro-area equities with daily returns, firm-level fundamentals, and a value-weighted benchmark. No commercial index meets these requirements: the STOXX Euro~50 has only 50 constituents, while roughly half of the STOXX Europe~600 is headquartered outside the euro area and thus not directly subject to ECB policy. I therefore construct a custom \textit{Euro~500} of the 500 largest euro-area-headquartered firms by market capitalisation, rebalanced quarterly. The portfolio is initialised in Q4~1997 to provide the lagged duration estimates and beta lookback for the first event-study year~1999, when the ECB shock series begins. Over the full sample, the panel comprises $1{,}248$ firms and roughly $56{,}500$ firm-quarter observations.\footnote{An interactive dashboard documenting index composition, coverage, and return properties is available at \\ \url{https://jakobsar.shinyapps.io/euro500/}.}
+
+\paragraph{Universe construction.}
+At each quarter-end, the London Stock Exchange Group (LSEG) Workspace Screener identifies all publicly listed, active, primary-listing equities headquartered in a euro-area country, restricted to ordinary and common shares denominated in euros.\footnote{The filter excludes exchange-traded funds, investment funds, warrants, depositary receipts, and preferred shares.} Country eligibility follows the time-varying membership of the euro area: the founding eleven enter at inception, later entrants at the quarter after their adoption date (e.g., Greece from Q1~2001, Croatia from Q1~2023); pre-1999 quarters use the founding set. From this universe ($4{,}486$ unique names overall), the 500 firms with the largest closing market capitalisation on the last business day of the preceding quarter are selected for the next quarter, preventing look-ahead bias.
+
+To address the well-known instability of European equity identifiers across mergers, re-listings, and exchange switches, I construct a stable internal key (\texttt{firm\_id}) that links all historical International Securities Identification Numbers (ISINs), Reuters Instrument Codes (RICs), and Stock Exchange Daily Official List codes (SEDOLs) for each firm, ensuring that a company retains a single identity throughout the sample.\footnote{The mapping covers $11{,}262$ identifier tokens across $2{,}842$ unique firms.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{Euro500_Portfolio/euro500_timevariation_panel1_hq_mcap.png}
+\caption{\textsc{Euro~500 Index Composition Over Time}}
+\label{fig:composition}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Panel~(a) shows the number of unique headquarters countries represented in the index each quarter. Panel~(b) shows the total market capitalisation of the index in EUR~bn.
+\end{minipage}
+\end{figure}
+\paragraph{Index composition.}
+The Euro~500 is dominated by firms headquartered in France (24.0\% on average), Germany (21.6\%), Italy (10.7\%), and Spain (8.6\%), with the remainder spread across Belgium, the Netherlands, Finland, Austria, and smaller economies. By Thomson Reuters Business Classification, the largest sectors are Industrials (18.4\%), Consumer Cyclicals (15.9\%), Financials (14.7\%), Technology (10.7\%), and Basic Materials (10.2\%). Financials are included in the index and market return but excluded from the duration sub-samples, since banks and insurers exhibit a different and often opposite-signed equity sensitivity to ECB rate changes (e.g., higher rates widen the net interest margin) that would confound the duration channel of interest \citep{ampudia2022monetary}.\footnote{Concentration is moderate: the top~10 firms hold $20$--$25\%$ of market capitalisation in recent years and the top~50 roughly $55\%$. The Herfindahl--Hirschman Index (HHI) of market-cap weights has fallen from around~175 in the early~2000s to roughly~100 recently.} Figure~\ref{fig:composition} shows the evolution of country and sector shares over time.
+
+\paragraph{Daily return data.}
+Daily total returns are obtained from LSEG via a priority-based cascade: the preferred source is \texttt{TR.TotalReturn} (dividends and corporate actions included); fallbacks are percentage price changes, closing prices, and last-traded prices.\footnote{For each of the $1{,}245$ firms in the daily-return pull, all historical identifiers are queried (mean $2.6$, max~$8$ per firm), and the series with the best date coverage is retained; $21$~identifiers could not be resolved.} The pull window begins six months before each firm's first effective date to support beta lookback. The panel contains roughly~$3.5$~million firm-day observations with average quarterly coverage of~$99.4\%$ (median~$99.6\%$; minimum~$97.4\%$ in Q3~2002). LSEG retains delisted companies, and the quarterly screen captures exits through bankruptcy, acquisition, and voluntary delisting, so the panel largely avoids classical survivorship bias by construction; coverage is thinner in the early~2000s and may underrepresent some delistings then, but the bias is likely modest given the short affected window and large-cap focus. Figure~\ref{fig:daily_coverage} shows the time profile.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{LSEG_DataPull_DailyReturns/lseg_dailyreturns_step7_qa_coverage.png}
+\caption{\textsc{Daily Return Coverage of the Euro~500 Index}}
+\label{fig:daily_coverage}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Quarterly coverage rate, defined as the fraction of index constituents with available daily total returns in each quarter. The dashed line marks the sample-mean coverage of $99.38\%$; the worst quarter is Q3~2002 at $97.4\%$.
+\end{minipage}
+\end{figure}
+
+\paragraph{Market return index, Daily and Monthly Euro~500 Market Return.}
+The daily Euro~500 market return is a free-float market-cap-weighted average of constituent returns:
+\begin{equation}
+\label{eq:rm}
+r_{m,t} \;=\; \frac{\displaystyle\sum\nolimits_{i}\; w_{i,q(t)}\, r_{i,t}}{\displaystyle\sum\nolimits_{i}\; w_{i,q(t)}}\,,
+\end{equation}
+where $w_{i,q} = \text{FF\_mcap}_{i,q} / \sum_j \text{FF\_mcap}_{j,q}$ is the free-float market-cap weight set at the formation date of quarter~$q$, $q(t)$ is the quarter containing day~$t$, and $\text{FF\_mcap}_{i,q} = \text{mcap}_{i,q} \times \phi_{i,q}$ with $\phi_{i,q} \in [0,1]$ the free-float fraction from \texttt{FreeFloatPct}.\footnote{Missing \texttt{FreeFloatPct} ($2.5\%$ of firm-quarters) are set to $\phi_{i,q} = 1.0$. Weights are fixed within each quarter and rescaled daily by the sum of available weights to accommodate missing returns.} A daily $80\%$ availability threshold sets $r_{m,t}$ to missing whenever this sum falls below~$0.80$, affecting $98$ of $7{,}184$ days. The series has a mean daily return of~$+0.04\%$ and volatility of~$1.32\%$; monthly and annual returns follow by chaining $(1+r_{m,t})$.
+
+The daily risk-free rate is the Euro Short-Term Rate (\euro STR) from~2~October~2019, spliced with the Euro Overnight Index Average (EONIA) for 1999--2019.\footnote{Both series are obtained from the ECB Statistical Data Warehouse. From its 2~October~2019 reform until its discontinuation on 3~January~2022, EONIA is methodologically defined as \euro STR plus a fixed spread of $8.5$~basis points; to ensure a level-consistent splice at the transition date, EONIA observations before 2~October~2019 are reduced by $8.5$~basis points before concatenation with \euro STR. For the few pre-1999 trading days needed for beta lookback, the first observed (shifted) EONIA rate is used as a constant fill.} Annualised rates are converted to daily values using the ACT/360 simple-interest convention:
+\begin{equation}
+\label{eq:rf}
+r_{f,t}^{\text{daily}} \;=\; \frac{r_f^{\text{ann}}}{360}\,.
+\end{equation}
+
+Firm-level betas are estimated from rolling 36-month regressions of excess firm returns on excess market returns,
+\begin{equation}
+\label{eq:capm}
+r_{i,t} - r_{f,t} \;=\; \alpha_i + \beta_{i,t}\,(r_{m,t} - r_{f,t}) + \varepsilon_{i,t}\,,
+\end{equation}
+where $r_{i,t}$ is the firm's total return, $r_{m,t}$ the Euro~500 market return from equation~\eqref{eq:rm}, and $r_{f,t}$ the daily risk-free rate from equation~\eqref{eq:rf}. Estimation uses a minimum of~$12$ monthly observations and the full firm universe (including out-of-index firms) to maximise the sample.\footnote{In-index coverage over~1999--2025 is~$96.6\%$. Betas are lagged by one month, so only pre-event information enters the abnormal return calculation.} The primary abnormal return is the market-adjusted return, $AR_{i,t} = r_{i,t} - r_{m,t}$, standard in the monetary policy event-study literature; it avoids beta estimation error but imposes $\beta_{i,t}=1$. As a robustness check, I also report the capital asset pricing model (CAPM) abnormal return $CAR_{i,t} = r_{i,t} - r_{f,t} - \beta_{i,t}(r_{m,t} - r_{f,t})$, which adjusts for firm-specific systematic risk at the cost of beta estimation noise.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{Euro500_IndexReturns/euro500_step3_2_daily_monthly_rm}
+\caption{\textsc{Daily and Monthly Euro~500 Market Return}}
+\label{fig:market_return}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} The upper panel plots the daily Euro~500 market return $r_{m,t}$, computed as the free-float market-cap-weighted average of constituent returns with an $80\%$ daily availability cap. The lower panel plots monthly returns obtained by chaining daily $(1+r_{m,t})$ products within each calendar month.
+\end{minipage}
+\end{figure}
+
+\paragraph{Benchmark comparison.}
+Figure~\ref{fig:benchmark} compares the Euro~500's cumulative path to three commercial benchmarks, the STOXX Europe~600, the STOXX Euro~50, and the MSCI Europe, all as gross total returns.\footnote{Gross total return (dividends fully reinvested, before withholding tax) is the appropriate comparison for the Euro~500's total-return construction.} The Euro~500 tracks the STOXX Europe~600 and the MSCI Europe closely (residual differences reflect the euro-area-only restriction and free-float weighting) and offers about ten times the breadth of the STOXX Euro~50 with comparable return dynamics, confirming the Euro~500 as a credible representation of the large-cap euro-area equity market.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{Euro500_IndexReturns/euro500_cum_growth}
+\caption{\textsc{Benchmark Comparison: Cumulative Gross Returns}}
+\label{fig:benchmark}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Cumulative gross return path of the Euro~500 index (free-float market-cap weighted, $80\%$ availability cap) against the STOXX Europe~600, STOXX Euro~50, and MSCI Europe gross-return indices. Starting value normalised to~$1$ on~1~January~1999.
+\end{minipage}
+\end{figure}
+
+% ════════════════════════════════════════════════════════════════════
+\subsection{Company Data and Analyst Forecasts}
+\label{sec:data_ibes}
+
+Both duration measures draw on LSEG Workspace data, matched to the Euro~500 panel via the \texttt{firm\_id} key from Section~\ref{sec:data_equity}.
+
+\paragraph{Net payout fundamentals.}
+Annual firm-level fundamentals at fiscal year-end come from LSEG Fundamentals (\texttt{TR.F.*}): balance sheet items (book equity, total assets, total debt), income statement items (revenues, net income, gross profit, cost of goods sold, COGS), payout flows (dividends and net share buybacks), liquidity (cash and short-term investments), and market capitalisation from \texttt{TR.CompanyMarketCap} (monthly), matched via an as-of join. The output contains one observation per firm per fiscal year-end, covering index-membership years plus up to two years of lead-in before each firm's first entry.\footnote{The lead-in supplies the lagged fundamentals for the first index year (e.g., FY1997--FY1998 for a firm entering in Q1~1999). Fiscal year-ends vary across firms and are recorded with each observation, since duration is computed at the precise closing date and applied over a $365$-day shock window starting then.} Figure~\ref{fig:np_coverage} shows coverage per variable: balance sheet and income statement items reach near-complete in-index coverage from the early~2000s, while payout items, especially buybacks, are lower but steadily improving.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{LSEG_DataPull_Netpayout/netpayout_coverage_annual}
+\caption{\textsc{Annual Data Coverage: Net Payout Variables}}
+\label{fig:np_coverage}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Number of in-index firm-year observations with non-missing values for each variable in the net payout dataset. Sourced from LSEG Fundamentals (\texttt{TR.F.*}) and \texttt{TR.CompanyMarketCap}.
+\end{minipage}
+\end{figure}
+
+\paragraph{Analyst forecasts.}
+The robustness FcstD measure uses I/B/E/S consensus forecasts as of each~31~December: one- to three-year-ahead consensus EPS (\texttt{TR.EPSMean}, FY1--FY3) and dividends per share (DPS, \texttt{TR.DPSMean}, FY1--FY3) with analyst counts and fiscal year-end dates, plus a long-term earnings growth estimate (\texttt{LTG}) used as a fallback for missing FY3~EPS. Shares outstanding, book equity, and market capitalisation are merged from the net payout dataset via as-of joins. Financials are again excluded for the same reason as in Section~\ref{sec:data_equity}. Requiring at least three covering analysts and non-missing FY1~EPS yields about~$9{,}400$ non-financial firm-year observations across $737$~firms for 1998--2024; annual coverage by variable is in Appendix~\ref{app:descriptives}.
+
+
+% ════════════════════════════════════════════════════════════════════
+\subsection{ECB Monetary Policy Shocks}
+\label{sec:data_shocks}
+
+I use the shock series of \citet{jarocinski2020deconstructing}, in the updated version maintained by Jarociński.\footnote{Available at \url{https://github.com/marekjarocinski/jkshocks_update_ecb}. The dataset covers all $312$ ECB Governing Council meetings from January~1999 to October~2025 and is used without modification.}
+
+\paragraph{Construction and matching to the equity panel.}
+The shocks are built from the Euro Area Monetary Policy Event-Study Database (EA-MPD) of \citet{ALTAVILLA2019162}, which records narrow-window changes in financial instruments around ECB announcements. The surprise factor \texttt{pc1} is the first principal component of event-window changes in OIS rates at the~$1$-, $3$-, $6$-month and $1$-year maturities, scaled to the $1$-year OIS surprise, and captures common variation in short-rate expectations. Following \citet{jarocinski2020deconstructing}, \texttt{pc1} is decomposed using the co-movement of OIS rates with Euro Stoxx~50 equity prices: a \textit{monetary policy} (MP) shock moves rates and equities in opposite directions (standard demand-side tightening), while a \textit{central bank information} (CBI) shock moves both in the same direction (ECB signal about fundamentals). Two implementations exist: the \textit{poor man's} decomposition (\texttt{MP\_pm}, \texttt{CBI\_pm}) assigns the full surprise to whichever shock matches the equity reaction; the \textit{median rotation} (\texttt{MP\_median}, \texttt{CBI\_median}) allows both components simultaneously. In both, the components sum to~\texttt{pc1}.
+
+The baseline regression enters \texttt{MP\_median} and \texttt{CBI\_median} jointly. The rotation is preferred because most meetings mix policy action and information signal; joint inclusion prevents CBI contamination of the MP coefficient, since a positive CBI shock raises rates but lifts equities and would otherwise attenuate the MP estimate. Each shock is paired with the firm-year duration valid at the meeting date: a duration computed at firm~$i$'s fiscal year-end $\tau_{i,t}$ applies to all meetings $s$ with $\tau_{i,t} < s \leq \tau_{i,t+1}$, so each estimate is used only for shocks occurring after its underlying closing date.

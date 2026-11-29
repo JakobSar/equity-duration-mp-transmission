@@ -1,0 +1,85 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{titlesec}
+
+\geometry{margin=2.5cm}
+\setstretch{1.15}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+
+\begin{document}
+
+\begin{center}
+    \Large \textbf{Paper Summary: Gonçalves (2020)} \\[0.3cm]
+    \normalsize \textit{``The Short Duration Premium''} \\[0.2cm]
+
+\end{center}
+
+\section*{Research Question}
+Does the maturity structure of firms’ cash flows explain systematic differences in expected stock returns? The author investigates whether stocks of firms with short-term cash flows (short duration) earn higher returns than long-duration firms, and what fundamental mechanism drives this “short duration premium”.
+
+\section*{Theoretical Motivation}
+\begin{itemize}
+    \item The study builds on the literature on the \textbf{term structure of equity risk premia} (e.g., Binsbergen \& Koijen, 2017), which documents that short-term risky cash flows have higher average returns.
+    \item The author extends this literature by analyzing \textit{cross-sectional} differences across firms based on the maturity of their equity cash flows (equity duration).
+    \item The key theoretical framework is the \textbf{Intertemporal CAPM (ICAPM)} of Campbell (1993), emphasizing investors’ concern about both current wealth and expected future wealth growth.
+    \item The main idea: earning the short-duration premium exposes investors to \textbf{reinvestment risk}—the risk that expected returns (and thus future investment opportunities) decline.
+\end{itemize}
+
+\section*{Methodology}
+\begin{itemize}
+    \item Develops a new firm-level measure of \textbf{equity duration}, defined analogously to bond duration:
+    \[
+    Dur_{j,t} = \sum_{h=1}^\infty w_{j,t}^{(h)} \cdot h, \quad 
+    w_{j,t}^{(h)} = \frac{E_t[CF_{j,t+h}] \cdot e^{-h \cdot dr_{j,t}}}{V_{j,t}}.
+    \]
+    \item Cash flows to equity are defined as net payouts (dividends + repurchases − issuances).
+    \item Future payouts are forecast using a firm-level VAR system with twelve accounting variables (valuation, growth, profitability, and leverage).
+    \item Firms are sorted annually (1973-2018) into decile portfolios by duration.
+    \item Tests include:
+    \begin{enumerate}
+        \item Cross-sectional regressions (short vs. long duration returns);
+        \item Time-series regressions (linking the premium to reinvestment risk);
+        \item ICAPM-based risk factor estimation.
+    \end{enumerate}
+\end{itemize}
+
+\section*{Main Empirical Findings}
+\begin{itemize}
+    \item \textbf{Existence of the Premium:} Short-duration stocks earn an annualized premium of about \textbf{8.6\%} (value-weighted) over long-duration stocks. The effect is robust among large firms and persists for at least five years.
+    \item \textbf{Subsumes Value and Profitability:} Once duration is controlled for, both the value and profitability premia disappear, suggesting these are manifestations of the duration effect.
+    \item \textbf{Long-lived and robust:} The premium is not a small-firm anomaly and remains significant after controlling for standard factors (Fama-French 5-Factor, q-Factor models).
+    \item \textbf{ICAPM Explanation:} The short-duration premium is consistent with the ICAPM. Reinvestment risk—captured by shocks to expected returns—has a positive price of risk for long-term investors.
+    \item \textbf{Time Variation:} The premium is higher when cross-sectional dispersion in equity duration is high (≈20\% vs. 3\% otherwise), consistent with higher reinvestment risk in such periods.
+\end{itemize}
+
+\section*{Conceptual Contributions}
+\begin{itemize}
+    \item Introduces a \textbf{structural link} between the timing of firms’ cash flows and expected stock returns.
+    \item Provides a \textbf{risk-based explanation} (reinvestment risk) for the short-duration premium within the ICAPM.
+    \item Unifies the cross-section of stock returns and the term structure of equity risk premia.
+    \item Improves upon the earlier duration measure by Dechow, Sloan \& Soliman (2004) by directly modeling the dynamics of net payouts and expected cash flows.
+    \item Shows that the value and profitability premia can be interpreted as manifestations of firms’ shorter equity duration.
+\end{itemize}
+
+\section*{Relevance for This Research}
+For a study on \textit{“Equity Duration and Monetary Policy Transmission in Europe”}:
+\begin{itemize}
+    \item Demonstrates how duration captures sensitivity to discount-rate changes-relevant for understanding how monetary policy shocks transmit to equity prices.
+    \item Suggests that firms with longer duration (i.e., growth stocks) should react more strongly to monetary policy-induced shifts in expected returns.
+    \item Provides a robust empirical framework to estimate equity duration using firm-level data (e.g., STOXX 600 firms).
+    \item Offers theoretical support for linking monetary policy shocks to cross-sectional heterogeneity in equity duration.
+\end{itemize}
+
+\section*{Key References}
+\begin{itemize}
+    \item Binsbergen, J. H. v. \& Koijen, R. S. J. (2017): \textit{“The Term Structure of Returns: Facts and Theory.”} JFE.
+    \item Campbell, J. Y. (1993): \textit{“Intertemporal Asset Pricing without Consumption Data.”} AER.
+    \item Dechow, P. M., Sloan, R. G., \& Soliman, M. T. (2004): \textit{“Implied Equity Duration: A New Measure of Equity Risk.”} RAST.
+    \item Weber, M. (2018): \textit{“Cash Flow Duration and the Term Structure of Equity Returns.”} JFE.
+\end{itemize}
+
+\end{document}

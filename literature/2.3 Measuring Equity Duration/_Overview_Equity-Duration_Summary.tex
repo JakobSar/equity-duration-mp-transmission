@@ -1,0 +1,123 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[a4paper, landscape, margin=2cm]{geometry} % landscape + margins
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{hyperref}
+\geometry{margin=2cm}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}p{0.19\textwidth}}
+\usepackage[landscape, a4paper, margin=2cm]{geometry}
+\usepackage[utf8]{inputenc} 
+
+\begin{document}
+
+\section*{Equity Duration: Cross-Paper Summary Table}
+
+\small
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}p{0.165\textwidth}}
+
+\begin{longtable}{@{}>{\RaggedRight\arraybackslash}p{2.7cm}Y Y Y Y Y@{}}
+
+
+\toprule
+\textbf{Paper (Year)} & \textbf{Research Question} & 
+\textbf{Main Finding} & 
+\textbf{Relevance to my Research} &
+\textbf{Equity Duration Estimation} &
+\textbf{Data} \\
+\midrule
+\endfirsthead
+
+\toprule
+\textbf{Paper (Year)} & \textbf{Research Question} & 
+\textbf{Main Finding} & 
+\textbf{Relevance to my Research} &
+\textbf{Equity Duration Estimation} &
+\textbf{Data} \\
+\midrule
+\endhead
+
+\textbf{Dechow, Sloan \& Soliman (2004)} \newline \textit{Implied Equity Duration} &
+Can bond-style duration be defined for equities and measured from fundamentals to capture discount-rate sensitivity? &
+Defines equity duration formally and shows it explains cross-sectional return differences beyond standard factors. &
+Provides the conceptual/method base to link firm values’ discount-rate sensitivity to monetary policy shocks. &
+Duration implied via residual-income valuation and analyst inputs.
+\(
+\begin{aligned}
+D_E &= -\frac{1}{P}\,\frac{\partial P}{\partial r} \\
+P_t &= B_t + \sum_{i \ge 1} \frac{E_t[RI_{t+i}]}{(1+r)^i} \\
+RI_{t+i} &= (ROE_{t+i} - r)\, B_{t+i-1}
+\end{aligned}
+\)
+&
+US firms; Compustat/IBES fundamentals \& forecasts; price data.\\
+\midrule
+
+\textbf{Schröder \& Esterer (2012)} \newline \textit{A New Measure of Equity Duration} &
+Does a forward-looking, implementable measure of equity duration explain the value premium? &
+An analyst-forecast-based duration explains a significant share of the value premium; long-duration assets tend to exhibit growth. &
+Directly implementable for STOXX\,600 using analyst forecasts; ideal for studying ECB-shock sensitivity by duration. &
+$CF_{i,t}$ from analyst forecasts (earnings/dividends).
+\(
+\begin{aligned}
+\displaystyle D_i &=\sum_{t=1}^{T} t\  w_{i,t}; \\
+\displaystyle \quad w_{i,t} &=\frac{CF_{i,t}/(1+r_i)^t}{P_i}
+\end{aligned}
+\)
+&
+International coverage possible; IBES forecasts, prices (broad cross-section).\\
+\midrule
+
+\textbf{Jiang \& Sun (2015)} \newline \textit{Equity Duration: A Puzzle on High Dividend Stocks} &
+Why do high-dividend stocks exhibit \emph{longer} empirical duration than theory predicts? &
+High-dividend portfolios load more on interest-rate changes (longer empirical duration), explained by demand from income investors in low-rate regimes. &
+Highlights a behavioral transmission channel of monetary policy to equities via investor clientele; testable in Europe. &
+Empirical (modified) duration from return regressions on rate changes: \(\displaystyle R_{p,t}-R_{f,t}=\alpha+\underbrace{\text{Dur}_p}_{\text{slope}}\cdot(-\Delta y_t)+\beta^\top F_t+\varepsilon_t\). &
+US stocks (CRSP/Compustat), 1963–2014; 10y yield changes; institutional holdings \& fund flows (Thomson).\\
+\midrule
+
+\textbf{Walter \& Weber (2023)} \newline \textit{Is There an Equity Duration Premium?} &
+Is there a robust duration premium, and is it driven by cash-flow timing or discount-rate sensitivity? &
+Unconditional “premium” vanishes once discount-rate effects are stripped; relation is state-dependent (recessions vs expansions). &
+Warns to separate timing vs discount-rate channels when mapping ECB shocks to returns; motivates regime interaction. &
+Construct timing-only duration by fixing \(r\) and isolating cash-flow timing: compare traditional price-implied \(D\) (mixing \(r\)) to \(D^{\text{timing}}\) with \(r\) held constant; portfolio sorts and cross-sectional regressions. &
+US cross-section (long sample); prices, fundamentals, macro states (NBER cycles).\\
+\midrule
+
+\textbf{Gonçalves (2020)} \newline \textit{The Short Duration Premium} &
+Do short-duration firms earn higher returns, and what risk explains it? &
+Short-duration stocks earn a sizable premium consistent with ICAPM \emph{reinvestment-risk} pricing; subsumes value/profitability. &
+Links duration dispersion to discount-rate risk—useful to study heterogeneous ECB-shock pass-through by firm duration. &
+Firm-level expected net payouts via VAR; duration 
+
+\(
+\begin{aligned}
+\displaystyle \text{Dur}_{j}&=\sum_{h\ge1} h\, w^{(h)}_{j} \\
+ w^{(h)}_{j} &=\frac{E_t[\text{NP}_{j,t+h}]e^{-h\,dr_{j,t}}}{V_{j,t}}
+\end{aligned}
+\) sorts by \(\text{Dur}\) and test spreads. &
+US CRSP/Compustat, 1973–2018; dividends, repurchases, issuances (net payouts); factor models.\\
+\midrule
+
+\textbf{Golez \& Koudijs (2025)} \newline \textit{Equity Duration and Predictability} &
+Does rising equity duration explain why expected returns dominate price variation and predictability post-WWII? &
+Falling payout ratios (rising duration) amplify the role of expected-return shocks in prices and predictability. &
+Suggests that higher duration heightens sensitivity to discount-rate shocks—key for ECB-driven variation in expected returns. &
+Present-value model linking payout ratio to duration; proxies: lower payout \(\Rightarrow\) higher duration; evidence from dividend strips (near vs far cash-flow claims) and aggregates. &
+Dividend strips; very long-run market aggregates; post-1945 cross-section; payout ratios and valuation ratios.\\
+\bottomrule
+
+\end{longtable}
+
+\vspace{6pt}
+\footnotesize \textbf{Notes:} \(P\) price, \(r\) (cost of equity/discount rate), \(B\) book value, \(RI\) residual income, \(CF\) cash flow to equity, \(y\) long-term yield, \(F_t\) factor controls, \(\text{NP}\) net payouts. Where applicable, analyst forecasts are from IBES; accounting data from Compustat; prices/returns from CRSP.
+
+\end{document}

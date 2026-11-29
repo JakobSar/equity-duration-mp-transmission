@@ -1,0 +1,39 @@
+# Data, licensed material, separate repos, archive
+data/
+literature/**/*.pdf
+literature/Goncalves_2021*/
+EURO500 Dashboard/
+_archive/
+
+# Python
+.venv*/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.direnv/
+.jupyter_config/
+
+# Editor, OS, assistant config
+.DS_Store
+.claude/
+CLAUDE.md
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.toc
+*.out
+*.nav
+*.snm
+*.vrb
+*.synctex.gz
+.texpadtmp/
+
+# Compiled outputs (rebuild from source)
+paper/*.pdf
+slides/*.pdf
+*.html

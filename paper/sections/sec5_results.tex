@@ -1,0 +1,110 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 5. RESULTS %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Results}
+\label{sec:results}
+
+This section presents the empirical evidence on the equity duration channel of ECB monetary policy. Section~\ref{sec:res_npd} reports the main firm-level event-study regressions. Section~\ref{sec:res_validation} provides a placebo test and robustness checks. Section~\ref{sec:res_altmeasures} extends the analysis to alternative duration proxies. Section~\ref{sec:res_index} reports the complementary index-level evidence and its post-crisis localisation.
+
+
+% ════════════════════════════════════════════════════════════════════
+\subsection{Firm-Level Event Study: Net Payout Duration}
+\label{sec:res_npd}
+
+Table~\ref{tab:main_npd} reports the baseline regressions of market-adjusted abnormal returns on the interaction of ECB monetary policy surprises with $NpD$, for Models~M1--M6 defined in Section~\ref{sec:meth_eventstudy}. Figure~\ref{fig:main_npd} plots the corresponding coefficients with 95\% confidence intervals.
+
+\input{tables/ECBShocks_Equities_Regressions/tab_main_npd}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_main_npd}
+\caption{\textsc{Main Results: Net Payout Duration and ECB Shocks}}
+\label{fig:main_npd}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Coefficient estimates on the duration--shock interactions for the six nested specifications M1--M6 (Table~\ref{tab:nested_models}), with 95\% confidence intervals (event-date-clustered). Left panel: $ShockMP \times NpD$. Right panel: $ShockInfo \times NpD$. Within each panel, $AR_{0}$ (event-day) and $AR_{0,1}$ (cumulative two-day) are plotted side-by-side at each model position.
+\end{minipage}
+\end{figure}
+
+\paragraph{Main finding and the role of beta.}
+The coefficient on $ShockMP \times NpD$ is negative throughout and significant at the 1\%~level in the preferred Model~4. A one-standard-deviation increase in $NpD$ is associated with an additional $AR_{0}$ response of $-0.0083$ ($t = -2.76$, $p = 0.006$) and an $AR_{0,1}$ response of $-0.0177$ ($t = -3.34$, $p = 0.001$): a representative 10~basis point contractionary surprise translates into roughly a $0.18$~percentage-point larger two-day decline for a firm one standard deviation above the cross-sectional mean of $NpD$.\footnote{Shocks enter in their original units; $NpD$ is cross-sectionally standardised by year.} This is consistent with the prediction of the pure discounting channel developed in Section~\ref{sec:lit_disconnect}.
+
+The coefficient emerges only once systematic risk is controlled. Without beta interactions, $AR_{0}$ in M1 is statistically zero ($-0.0042$, $t = -0.97$); adding $ShockMP \times \beta$ and $ShockInfo \times \beta$ in M2 more than doubles the magnitude to $-0.0097$ ($t = -2.80$). Long-duration firms in the Euro~500 have systematically lower market betas, so omitting the beta interaction biases the duration coefficient toward zero. The estimate then stabilises across Models~3--6 between $-0.0073$ and $-0.0083$ on $AR_{0}$ and between $-0.0144$ and $-0.0177$ on $AR_{0,1}$ (the jump in adjusted~$R^{2}$ from M3 to M4, $2.4\% \to 8.3\%$ on $AR_{0}$ and $1.0\% \to 7.4\%$ on $AR_{0,1}$, reflects event fixed effects absorbing common time-series variation without altering the cross-sectional slope). The $AR_{0,1}$ coefficient is roughly $2\times$ the size of $AR_{0}$ in Model~4 ($-0.0177$ vs.\ $-0.0083$), so a substantial fraction of the duration-driven price adjustment occurs on day~$+1$;\footnote{Long-term yields adjust sluggishly to monetary-policy surprises, with substantial repricing playing out across the next trading day \citep{hanson2015monetary}. Since the duration channel works through long-rate revaluation, $AR_{0,1}$ captures the slow component that the event-day window misses.} $AR_{0,1}$ is therefore the preferred dependent variable in the remainder of the analysis.
+
+\paragraph{Information shock as a diagnostic.}
+Panel~B serves as a specification test. The $ShockInfo \times NpD$ coefficient is essentially zero across all six specifications on both dependent variables: $+0.0001$ ($t = 0.02$, $p = 0.99$) in Model~4 for $AR_{0,1}$, and between $-0.0036$ and $+0.0055$ across the full grid, never reaching even marginal significance. This null result is itself informative. A risk-premium or cyclicality channel common to both shock components would load on $Info \times NpD$ with the same sign as on $MP \times NpD$; the sharp contrast between the 1\%-significant MP-interaction and the zero Info-interaction is what one would expect if the duration channel is specific to the discount-rate component isolated by the Jarocinski--Karadi sign restrictions. The Info-interaction is too noisy to test the secondary growth-news prediction of \citet{jarocinski2020deconstructing}.
+
+\paragraph{Robustness: imputation and main effects.}
+Restricting the panel to firm-years with explicitly reported buybacks ($NpD_{\text{strict}}$, $52{,}441$ obs, $61.3\%$ of baseline) yields $-0.0128$ ($t = -2.56$, $p = 0.011$) in Model~4 on $AR_{0,1}$: $72\%$ of the headline magnitude, with the loss in $t$-statistic consistent with halving the sample. The \citet{gonccalves2021short} zero-imputation of missing buybacks therefore does not drive the channel. Model~6 of Table~\ref{tab:main_npd} additionally relaxes the interaction-only convention of M1--M5 (Section~\ref{sec:meth_eventstudy}) by adding standalone main effects of $\beta$, size, leverage, and B/M to the M4 specification: the duration coefficient is unchanged to four decimal places ($-0.0083$ on $AR_{0}$, $-0.0177$ on $AR_{0,1}$), and the main effects themselves are economically negligible (all $|\hat{\gamma}| \le 5\times 10^{-4}$). Conditional on Event FE, market-adjusted returns are essentially orthogonal to firm characteristics in levels, so the duration--shock interaction is identified purely from differential reaction to the shock.
+
+
+% ════════════════════════════════════════════════════════════════════
+\subsection{Validation: Placebo and Robustness}
+\label{sec:res_validation}
+
+\paragraph{Pre-announcement placebo.}
+If the main result captured drift unrelated to the announcement, including the pre-announcement equity-return drift documented for FOMC meetings by \citet{lucca2015prefomc}, a similar cross-sectional pattern should appear before the event. Re-estimating Model~4 with the abnormal return ten trading days before each meeting yields $ShockMP \times NpD = +0.0006$ ($t = 0.22$, $p = 0.83$) and $ShockInfo \times NpD = +0.0028$ ($t = 0.78$, $p = 0.44$): the cross-sectional duration interaction is null in the pre-event window, so any aggregate pre-announcement drift does not load onto the duration dimension identified here.\footnote{The day-before placebo ($AR_{-1}$) yields $ShockMP \times NpD = +0.0073$ ($t = +2.24$, $p = 0.025$): weakly significant but with the \emph{opposite} sign of the announcement-day channel prediction, ruling out pre-announcement information leak (which would mirror, not invert, the event-day pattern).}
+
+\paragraph{Robustness checks.}
+Table~\ref{tab:robustness_summary} reports the main $ShockMP \times NpD$ coefficient on both $AR_{0}$ and $AR_{0,1}$ across nine alternative specifications, organised into four groups: alternative return constructions, sample stability across regime changes, influential-event leverage, and alternative shock identification. The $AR_{0,1}$ point estimate stays negative throughout, ranging from $-0.0088$ to $-0.0270$, and is significant at the 5\% level in the majority of rows.
+
+\textit{Return-specification robustness.} CAPM-adjusted residuals\footnote{Constructed as $r_{i,t} - r_{f,t} - \hat{\beta}_i (r_{m,t} - r_{f,t})$, with firm-specific $\hat{\beta}_i$ estimated over a pre-event window.} yield $-0.0175$ ($t = -2.23$); winsorising the dependent variable at the 1\%/99\% quantiles gives $-0.0156$ ($t = -3.05$); two-way clustering by event date \emph{and} firm leaves the baseline coefficient at $t = -3.34$, identical to single-cluster inference. None of the three alters the headline: the result is not driven by the choice of market model, by extreme return realisations, or by ignored cross-firm residual correlation.
+
+\textit{Sample stability across regime changes.} The duration coefficient is significantly negative in both the pre-GFC ($-0.0133$, $t = -2.09$) and post-GFC subsamples ($-0.0164$, $t = -2.39$), so the channel is not a post-crisis phenomenon despite its theoretical link to low-rate environments. The pre-quantitative-easing (pre-QE) cut is the weakest of the temporal slices ($-0.0088$, $t = -1.92$, marginal at 10\%), while the post-QE era is the sharpest ($-0.0270$, $t = -2.22$), a pattern consistent with a larger share of equity value sitting in distant cash flows when policy rates are compressed near the lower bound, and one that recurs in the index-level evidence of Section~\ref{sec:res_index}. The post-2010 stable-coverage subsample\footnote{The window in which I/B/E/S buyback reporting becomes comprehensive; see Section~\ref{sec:data_equity}.} yields $-0.0152$ ($t = -1.85$), $86\%$ of the headline magnitude, with the loss of significance a power effect from halving the sample rather than a structural shift.
+
+\textit{Influential-event leverage.} Dropping the 10 ECB events with the largest $|ShockMP|$\footnote{Notable examples include the 22~July~2008 rate hike and the 22~January~2015 Public Sector Purchase Programme (PSPP) announcement.} leaves $-0.0142$ ($t = -1.78$), in the same magnitude band as the headline but at marginal 10\% significance. The drop reflects the expected loss of power from removing the most informative events rather than evidence against the channel.
+
+\textit{Alternative shock identification.} The \citet{jarocinski2020deconstructing} ``poor man's'' rotation\footnote{The median across the 10{,}000 sign-restriction draws, replacing the headline percentile-based rotation series.} yields $-0.0124$ ($t = -2.90$); the cross-sectional pattern is not specific to the rotation choice in the shock identification step.
+
+The $AR_{0}$ column tells a parallel but weaker story: the coefficient is systematically smaller in magnitude and loses significance in the post-GFC, pre-QE, and post-2010 subsamples, while remaining significant in the pre-GFC, winsorised, CAPM-adjusted, poor-man's, and excluded-influential-event specifications. Consistent with the within-window dynamics identified above, the two-day window consolidates the cross-sectional duration channel in a way the event-day-only return does not.\footnote{A sign-asymmetry test provides a stronger result than in earlier drafts. On $AR_{0,1}$ the $ShockMP \times NpD$ coefficient is $-0.0245$ ($t = -3.52$) under tightening surprises and $-0.0013$ ($t = -0.22$, insignificant) under easing surprises. The Wald test for equality rejects at $p = 0.012$, so the duration channel is concentrated in tightening episodes, a pattern consistent with the asymmetric response of long-term yields to hawkish versus dovish monetary-policy news documented in \citet{hanson2015monetary}. The asymmetry is much weaker on $AR_{0}$ (tightening $-0.0069$, $t = -2.01$; easing $-0.0106$, $t = -1.83$; Wald $p = 0.58$). Diagnostic figures for each specification appear in Appendix~\ref{app:robustness_figures}.}
+
+\input{tables/ECBShocks_Equities_Regressions/tab_robustness_summary}
+
+
+% ════════════════════════════════════════════════════════════════════
+\subsection{Alternative Duration Measures}
+\label{sec:res_altmeasures}
+
+This section examines whether the main finding extends to alternative operationalisations of the duration concept. Following the grouping in Section~\ref{sec:meth_robustness}, the proxies are organised into an earnings-timing group (FcstD and E/P) and a payout-value group (gross shareholder yield and book-to-market). Table~\ref{tab:rob_m4_compact} summarises the Model~4 estimates for all four proxies on both return windows; the full M1--M6 grids are in Tables~\ref{tab:rob_earnings} and~\ref{tab:rob_payval} of Appendix~\ref{app:altmeasure_figures}.
+
+\input{tables/ECBShocks_Equities_Regressions/tab_rob_m4_compact}
+
+\paragraph{Earnings-timing and payout-value proxies.}
+Of the two earnings-timing proxies, only $-E/P$ corroborates the duration channel: $ShockMP \times -E/P = -0.0067^{**}$ ($t = -2.12$) in M4 on the event-day return and $-0.0061$ ($t = -1.32$) on the two-day window. FcstD is essentially zero on both windows ($-0.0002$ on $AR_{0}$, $+0.0025$ on $AR_{0,1}$).\footnote{The $ShockInfo \times \text{FcstD}$ interaction is positive and marginally significant only on the event-day return in the no-controls baseline ($+0.0156^{***}$, $t = 2.68$ in M1), absorbed once size, leverage, and book-to-market interactions enter ($+0.0067$, $t = 1.58$ in M4).} The Macaulay form of FcstD concentrates the cross-section in a band of $9.5$ to $15.4$ years (std~$\approx 1.7$) under the common discount rate and mean-reverting ROE (Section~\ref{sec:meth_robustness}), and the resulting ranking overlaps with NpD only at Spearman $\rho \approx 0.02$, so FcstD does not deliver an independent test in this large-cap sample.
+
+Neither payout-value proxy delivers a clean duration signal. The $-SY$ coefficient is $+0.0056$ on $AR_{0}$ and $+0.0072^{*}$ ($t = 1.72$) on $AR_{0,1}$ in M4, the opposite sign from the duration prediction; gross shareholder yield is concentrated in mature, leveraged sectors (utilities, telecoms) whose equity returns react to rate changes through a leverage and bond-like-cash-flow channel running counter to the duration channel for these firms.\footnote{The $ShockInfo \times -SY$ interaction is statistically and economically null across all five models (Appendix Table~\ref{tab:rob_payval}), consistent with the leverage interpretation.} The $-B/M$ proxy collapses to $+0.0012$ on $AR_{0}$ and $+0.0065$ on $AR_{0,1}$ in M4 once the BM control is dropped to avoid near-collinearity with the proxy itself; the size, beta and leverage interactions absorb most of the variation that the raw $-B/M$ ranking shares with the duration channel.
+
+Taken together, the alternative measures provide partial corroboration of the NpD finding without matching its statistical strength. Only $-E/P$ delivers the predicted negative $ShockMP$ coefficient with conventional significance; FcstD is structurally too compressed to discriminate firms in this large-cap sample, and $-SY$ and $-B/M$ are confounded by leverage and value-channel effects that the firm-level controls only partially absorb. NpD therefore remains the most informative single measure: its construction combines firm-specific VAR-implied payout dynamics with a firm-specific implied discount rate, the cross-sectional dimension that each of the four proxies separately approximates but none captures cleanly.
+
+
+% ════════════════════════════════════════════════════════════════════
+\subsection{Index-Level Evidence}
+\label{sec:res_index}
+
+The firm-level results identify the duration channel from cross-firm dispersion within each event. As a complement, this section reports time-series regressions at the aggregate index level (Section~\ref{sec:meth_index}). The question is whether the Euro~500 reacts differently to a monetary policy surprise in years when its value-weighted aggregate duration is high. The unit of observation is the single ECB event~$t$, the dependent variable is $R_{0,1,t}$, and the regressor is the previous-calendar-year aggregate $\overline{NpD}_{y(t)-1}$. The sample comprises $N = 309$ ECB events from January~1999 to October~2025.\footnote{Of the 312 Governing Council meetings in \citet{jarocinski2020deconstructing}, three (3~June~1999, 5~January~2000, 2~October~2014) are dropped because the next-day market return falls below the $80\%$ availability cap due to a major euro-area public holiday.}
+
+\input{tables/ECBShocks_Index_Regressions/tab_index_main_npd}
+
+\paragraph{Continuous interaction and regime-split design.}
+Table~\ref{tab:index_main_npd} reports the baseline. Aggregate shock effects are large and significant: a one-unit $ShockMP$ surprise moves the Euro~500 by $-0.21$ percentage points, a $ShockInfo$ surprise by $+0.25$ percentage points, both consistent with the ECB-announcement literature. The continuous interaction $ShockMP \times \overline{NpD}$ is negative as predicted but not conventionally significant: On $R_{0,1}$ $-0.034$ in M1 ($t = -0.95$) and $-0.037$ in M2 with year fixed effects ($t = -1.06$). With annual aggregation, identification rests on between-year variation in a slowly-moving series, so the point estimate is informative about direction but not magnitude (Section~\ref{sec:meth_index}).
+
+A cleaner way to recover the economic content at the aggregate level is to compare average shock sensitivity across high-versus-low duration market states. Table~\ref{tab:index_robustness_summary} reports the High-minus-Low difference $\Delta\gamma_1$ in the $ShockMP$ coefficient under three alternative thresholds, alongside three further robustness checks.
+
+\input{tables/ECBShocks_Index_Regressions/tab_index_robustness_summary}
+
+The median split produces $\Delta\gamma_1 = -0.083$ ($t = -0.91$, $p = 0.37$), directional but insignificant. More discriminating thresholds that drop the middle portion of the duration distribution sharpen the contrast: $\Delta\gamma_1 = -0.117$ at P33/P67 ($t = -1.07$, $p = 0.29$) and $-0.242$ at P25/P75 ($t = -2.83$, $p = 0.005$).\footnote{The Welch-type pooled standard error treats the two regime samples as independent; a pooled interaction regression with a $HighD$ indicator yields numerically similar inference.} The monotone dose-response in absolute magnitude across thresholds ($0.08 \to 0.12 \to 0.24$ as the regime contrast sharpens) is the informative pattern: the Euro~500 reacts more strongly to monetary policy surprises in years when the market portfolio is tilted toward long-duration firms.
+
+\paragraph{Robustness.}
+Three robustness checks confirm the finding is not an artefact of the level matching. Replacing $\overline{NpD}_{y-1}$ with the year-over-year change $\Delta\overline{NpD}_{y-1}$ yields $-0.033$ ($t = -1.03$); pushing the lag back to $\overline{NpD}_{y-2}$ produces $-0.014$ ($t = -0.41$), attenuating with predetermination distance as expected; the rolling 5-year regime difference is essentially zero on average, with individual windows necessarily directional given that each contains only five distinct regressor values.
+
+\paragraph{Subperiod evidence: a post-crisis phenomenon.}
+Table~\ref{tab:index_subperiod} disentangles pre/post-crisis effects by splitting the sample at three structural break dates: Lehman (15~September~2008), the euro-area zero-lower-bound onset (1~January~2014), and COVID-19 (1~March~2020). Within each subperiod-half, I re-estimate the High-minus-Low NpD regime difference $\Delta\beta_{\text{MP}}$.
+
+\input{tables/ECBShocks_Index_Regressions/tab_index_subperiod}
+
+$\Delta\beta_{\text{MP}}$ is significantly negative in every post-cut subperiod: $-0.350$ post-GFC ($t = -3.70$, $p < 0.001$), $-0.232$ post-ZLB ($t = -2.06$, $p = 0.04$), and $-0.277$ post-COVID ($t = -2.37$, $p = 0.018$). The three pre-cut estimates are directionally negative but indistinguishable from zero: pre-GFC $-0.057$ ($t = -0.47$), pre-ZLB $-0.123$ ($t = -1.17$), pre-COVID $-0.076$ ($t = -0.89$).\footnote{The three pre-cut subperiods are not disjoint: Pre-COVID includes the Pre-ZLB events, and Pre-ZLB includes the Pre-GFC events. The Welch-type standard error is an approximation; a pooled interaction regression with subperiod-regime dummies yields numerically similar inference.} The contrast is sharp and consistent: aggregate duration sensitivity to ECB monetary policy surprises is a post-crisis phenomenon, present in every post-cut window of the past two decades and absent before. In low-rate environments where a larger share of equity value sits in distant cash flows, the cross-sectional channel aggregates into a detectable index-level effect.
+
+\paragraph{Interpretation.}
+The index-level evidence is best read as complementary to the firm-level cross-section. The continuous interaction is statistically inconclusive by design; the regime splits at tighter thresholds produce significant differences with the predicted sign; the subperiod analysis localises the effect in post-crisis windows. In isolation these results would not justify a confident causal claim, and the design cannot rule out an overlapping debt-maturity or refinancing channel correlated with Euro~500 composition. The pattern is, however, consistent with the firm-level finding that long-duration equities are more sensitive to ECB monetary policy surprises, and shows that the cross-sectional channel leaves a detectable footprint in the aggregate index whenever macroeconomic conditions amplify discount-rate sensitivity.

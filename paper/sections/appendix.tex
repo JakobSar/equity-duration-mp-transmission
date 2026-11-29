@@ -1,0 +1,545 @@
+%══════════════════════════════════════════════════════════════════════
+% A. NpD DURATION MEASURE CONSTRUCTION DETAILS
+%══════════════════════════════════════════════════════════════════════
+
+\section{NpD Construction Details}
+\label{app:duration_details}
+
+This appendix collects the formal definitions, estimation details, and supplementary diagnostics underlying the net payout duration (NpD) measure described in Section~\ref{sec:meth_npd}.
+
+
+% ── A.0  State variable definitions ──────────────────────────────
+\subsection{State Variable Definitions}
+\label{app:state_vars}
+
+The twelve state variables entering the firm-level VAR(1) are constructed from accounting and market data as follows. \emph{Valuation:} $bm = \log(BE/ME)$, $py = \log(1 + PO/ME)$, $sy = \log(Y/ME)$. \emph{Growth:} $beg = \log(BE_t/BE_{t-1})$, $ag = \log(A_t/A_{t-1})$, $sg = \log(Y_t/Y_{t-1})$. \emph{Profitability:} $csprof = \log(1 + (PO + \Delta BE)/BE_{t-1})$, $roe = \log(1 + E/\overline{BE})$, $gp = \log(1 + GP/\overline{A})$. \emph{Capital structure:} $lev = B/(ME + B)$, $blev = B/A$, $cash = C/A$. Here $BE$ is book equity, $ME$ market equity, $PO$ net payout, $Y$ total revenue, $A$ total assets, $E$ income before extraordinary items, $GP$ gross profit, $B$ total debt, $C$ cash and short-term investments, and bars denote averages of beginning- and end-of-period values. Profitability ratios are floored at $-0.99$ before logging to ensure the argument stays positive in large losses. The convention follows \citet{gonccalves2021short}.
+
+
+% ── A.0.1  VAR estimation details ─────────────────────────────────
+\subsection{VAR Estimation Details}
+\label{app:var_estimation}
+
+The VAR(1) in Equation~\eqref{eq:var} is estimated by Fama--MacBeth in two steps.
+
+\emph{Step~1 (slope matrix).} For each year $t'$ in the training window, an ordinary least squares (OLS) regression of each state variable on the lagged twelve-dimensional state is run cross-sectionally, yielding $\hat{\boldsymbol{\Phi}}_{t'}$ and a per-year sample size $N_{t'}$. The point estimate is the $N$-weighted time-series average $\hat{\boldsymbol{\Phi}} = \sum_{t'} N_{t'} \hat{\boldsymbol{\Phi}}_{t'} / \sum_{t'} N_{t'}$.
+
+\emph{Step~2 (intercept calibration).} Rather than using the OLS intercepts directly, the intercept vector $\mathbf{c}$ is calibrated so that the implied long-run steady state $\bar{\mathbf{s}} = (\mathbf{I} - \hat{\boldsymbol{\Phi}})^{-1} \mathbf{c}$ matches $\bar{\mathbf{s}}^{\text{target}}$, the time-series average of annual cross-sectional medians of $\mathbf{s}_{j,t}$. This avoids the bias that arises when extreme cross-sectional means dominate the OLS intercept. The corresponding $\mathbf{c} = (\mathbf{I} - \hat{\boldsymbol{\Phi}}) \bar{\mathbf{s}}^{\text{target}}$.
+
+\emph{Residual covariance.} $\boldsymbol{\Sigma}$ is the sample covariance of the firm-demeaned residuals $\tilde{\mathbf{u}}_{j,t} = \mathbf{u}_{j,t} - \bar{\mathbf{u}}_j$ pooled across training years.
+
+\emph{Numerical safeguards.} The estimated $\hat{\boldsymbol{\Phi}}$ has a largest eigenvalue between $0.92$ and $0.97$ in every training window, leaving $(\mathbf{I} - \hat{\boldsymbol{\Phi}})$ near-singular for the most persistent state variables. I add Tikhonov regularisation $\lambda \mathbf{I}$ with $\lambda = 10^{-4}$ to the left-hand side when solving for $\bar{\mathbf{s}}$, which eliminates machine-precision jitter in the steady-state vector and in the associated Jensen-correction weights (Section~\ref{sec:meth_npd}, Equation~\eqref{eq:payout_forecast}) without measurably shifting the point estimate. Unregularised solves produced BLAS-library-sensitive drift in duration estimates of order $1$--$2\%$; the regularised solve is numerically reproducible across Apple Accelerate, OpenBLAS, and MKL backends. Single-threaded BLAS execution is forced via environment variables prior to importing NumPy, eliminating non-determinism from parallel-reduction ordering of floating-point sums.
+
+\emph{Window structure.} The estimation uses an expanding window: parameters applied to firm-year~$t$ use only data with year strictly less than~$t$, with at least two consecutive cross-sections per firm required (the original Fama--MacBeth ``minimum of two previous years'' criterion). The first cross-section enters in $1998$. Each subsequent year adds one cross-section to the training set; parameters stabilise rapidly because each cross-section contributes several hundred firm-years.
+
+
+% ── A.0.2  Choice of horizon and tail handling ────────────────────
+\subsection{Choice of Explicit Horizon and Tail Handling}
+\label{app:horizon_choice}
+
+\emph{Explicit horizon.} The geometric tail in Equation~\eqref{eq:valuation_split} is a level-perpetuity approximation that collapses post-horizon dynamics onto a single pair of homogeneous parameters $(\bar{g}, \bar{v}_2)$ shared across all firms; the explicit horizon is where firm-specific heterogeneity enters duration, through the VAR forecasts $\boldsymbol{\Phi}^h \mathbf{s}_{j,t}$ and the firm-state-dependent Jensen corrections $v_1(h), v_2(h)$. A larger $H$ therefore captures more of the cross-sectional variation in cash-flow timing at the cost of heavier computation. At $H=100$ the median terminal-value share is $13.2\%$ and the $TV>1$ quality flag triggers on only $1.4\%$ of firm-years, so the tail plays a minor role in the typical duration. $H=100$ is also numerically conservative: with $\lambda_{\max}(\boldsymbol{\Phi}) \le 0.97$ the $\boldsymbol{\Phi}^{100}$ state forecast is on the order of $10^{-2}$ of the impulse, and the $\theta$-shrinkage $\theta^{10}=0.1$ ensures the Jensen corrections remain stable at this horizon. \citet{gonccalves2021short} uses $H=1{,}000$ on US data as a further safeguard, but at $d \approx 13\%$ the marginal PV contribution beyond year $100$ is on the order of $e^{-13} \approx 10^{-6}$, so duration estimates are effectively invariant to $H$ once the tail share is small.
+
+\emph{Lump-sum tail in the duration numerator.} Equation~\eqref{eq:duration_formula} assigns weight $H+1$ to $PV(\text{Tail})$ rather than the exact Macaulay weight $(H+1) + r_{j,t}/(1-r_{j,t})$ with $r_{j,t} = e^{\bar{g}+\bar{v}_2 - d_{j,t}}$. The exact form diverges as $d_{j,t} \to \bar{g}+\bar{v}_2$ and produces extreme outliers for firms whose discount rate is close to the steady-state growth rate. The lump-sum approximation is uniformly conservative ($\approx 1$--$2$ years downward bias for typical firms) but bounded; it preserves the cross-sectional ranking that identifies the duration channel and parallels the convention of \citet{gonccalves2021short}, who truncates the infinite duration sum at $H=1{,}000$ without an explicit tail term.
+
+\emph{Bisection implementation.} Equation~\eqref{eq:valuation_split} is solved by bisection on $[\bar{g} + \bar{v}_2 + 10^{-4},\, 2.0]$, with convergence when the valuation residual falls below $10^{-9}$ or the interval below $10^{-7}$ (typically under 50 iterations). A 121-point grid fallback locates the smallest-residual $d_{j,t}$ in the rare cases where bisection fails to bracket a root, and firm-years without a finite solution are dropped.
+
+
+% ── A.1  Discount rate distribution ──────────────────────────────
+\subsection{Implied Discount Rate Distribution}
+\label{app:discount_rate}
+
+Figure~\ref{fig:dr_dist} shows the distribution of firm-specific discount rates $d_{j,t}$ by year. The median discount rate is approximately $13.5\%$, with the 5th and 95th percentiles at $11.4\%$ and $16.3\%$. The distribution is concentrated and stable over time, reflecting the homogeneity of the large-cap Euro~500 universe. Notably, the interquartile range narrows after approximately 2004, which is the primary driver of the decline in duration dispersion discussed in Section~\ref{sec:meth_npd}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{EQDuration_NetPayout/discount_rate_distribution_by_year}
+\caption{\textsc{Implied Discount Rate Distribution by Year}}
+\label{fig:dr_dist}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Distribution of the firm-specific discount rate $d_{j,t}$ solved from the valuation identity (Equation~\ref{eq:valuation_split}) for all usable firm-year observations. Box plots show the median, interquartile range, and whiskers at the 5th and 95th percentiles.
+\end{minipage}
+\end{figure}
+
+
+% ── A.2  Cross-sectional dispersion ──────────────────────────────
+\subsection{Cross-Sectional Duration Dispersion}
+\label{app:sigma_duration}
+
+Figure~\ref{fig:sigma_logdur} plots the annual cross-sectional standard deviation of $\log D_{j,t}$ over the sample period. The measure declines from a wide range in the late 1990s and early 2000s (typically $0{,}3$--$1{,}0$) to a compressed range from $2004$ onward (clustering between $0{,}20$ and $0{,}30$, with a brief GFC-year spike in $2008$). This pattern is structural rather than an artefact of the quality filter, as the pv-fit and TV filters affect at most a few percent of firm-years per year and the post-$2004$ dispersion is stable across alternative quality-filter specifications.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{EQDuration_NetPayout/cross_sectional_dispersion_sigma_log_duration}
+\caption{\textsc{Cross-Sectional Dispersion of Log Duration Over Time}}
+\label{fig:sigma_logdur}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Annual cross-sectional standard deviation of $\log(D_{j,t})$ for all usable firm-year observations in the Euro~500 sample.
+\end{minipage}
+\end{figure}
+
+Figure~\ref{fig:sigma_drivers} decomposes the dispersion decline into its underlying drivers. The top panel shows that the dispersion of $\log(\text{ME}/\text{BE})$ remains high throughout the sample (0.60--0.90), indicating that the Euro~500 firms are heterogeneous in valuation. The bottom panel reveals that the interquartile range of the implied discount rate collapses after 2004, falling from 1.5--4.7 percentage points to below 1 percentage point. Since duration is approximately a monotone transformation of the discount rate given ME/BE, the narrowing of the discount rate distribution mechanically compresses duration dispersion even though the underlying valuation heterogeneity persists.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{EQDuration_NetPayout/sigma_decomposition_drivers}
+\caption{\textsc{Drivers of Duration Dispersion: Valuation Heterogeneity vs.\ Discount Rate Spread}}
+\label{fig:sigma_drivers}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Top: cross-sectional standard deviation of $\log(\text{ME}/\text{BE})$ and $\log(D)$. Bottom: interquartile range of the firm-specific discount rate $d_{j,t}$.
+\end{minipage}
+\end{figure}
+
+
+% ── A.3  Duration decile stability ───────────────────────────────
+\subsection{Duration Decile Medians Over Time}
+\label{app:decile_medians}
+
+Figure~\ref{fig:decile_medians} plots the median duration within each annual decile over time. The decile structure is stable: short-duration firms consistently cluster in the lower part of the distribution and long-duration firms in the upper part, with the spread between extreme deciles narrowing in line with the overall dispersion decline. The level of the medians is sensitive to the explicit horizon $H$; figures here use $H = 100$, so absolute decile values lie above those reported in shorter-horizon implementations such as \citet{dechow2004implied}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{EQDuration_NetPayout/duration_decile_medians_over_time}
+\caption{\textsc{Duration Decile Medians Over Time}}
+\label{fig:decile_medians}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Annual median of $D_{j,t}$ within each duration decile for usable firm-year observations. Decile~1 is the shortest-duration group; Decile~10 is the longest.
+\end{minipage}
+\end{figure}
+
+
+% ── A.4  Terminal value share ────────────────────────────────────
+\subsection{Terminal Value Decomposition}
+\label{app:tv_share}
+
+Figure~\ref{fig:tv_hist} shows the distribution of the terminal-value share $TV = PV(\text{Tail})/\sum PV$ for all usable observations. The median terminal-value share is approximately $13\%$, indicating that the explicit $H = 100$ horizon captures the bulk of the model-implied firm value, with only a small residual sitting in the geometric tail. \citet{gonccalves2021short} pushes the explicit sum to $H = 1{,}000$ years on US data, where the residual tail is essentially zero by construction; the shorter horizon used here is computationally lighter and motivated by the numerical stability of the $\theta$-shrunk Jensen corrections at $h = 100$. The quality filter in Section~\ref{sec:meth_npd} screens firm-years where the terminal-value share is implausibly large ($TV > 1$, i.e.\ negative explicit-horizon present value).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{EQDuration_NetPayout/terminal_value_share_hist}
+\caption{\textsc{Distribution of the Terminal Value Share}}
+\label{fig:tv_hist}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Histogram of $TV = PV(\text{Tail})/\sum PV$ for all usable firm-year observations. The geometric tail captures payouts from year~$101$ onward.
+\end{minipage}
+\end{figure}
+
+Figure~\ref{fig:tv_suspect} compares the terminal-value distribution for observations classified as normal ($TV \leq 1$) with those flagged as suspect ($TV > 1$). Suspect observations are characterised by negative explicit-horizon present values, which cause the terminal value to exceed total firm value. These observations are excluded from the analysis.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{EQDuration_NetPayout/tv_share_normal_vs_suspect_hist}
+\caption{\textsc{Terminal Value Share: Normal vs.\ Suspect Observations}}
+\label{fig:tv_suspect}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Separate histograms for observations with $TV \leq 1$ (normal) and $TV > 1$ (suspect, excluded from analysis).
+\end{minipage}
+\end{figure}
+
+
+% ── A.5  Stress-bias analysis ────────────────────────────────────
+\subsection{Stress-Bias Analysis of Quality Filters}
+\label{app:stress_bias}
+
+Figure~\ref{fig:stress_bias} examines whether the quality filters disproportionately exclude financially stressed firms. The top panel plots the share of usable observations over time; the bottom panel shows the median leverage of excluded versus retained firms. In crisis years (2001, 2008--2009, 2011), excluded firms exhibit somewhat higher leverage, suggesting a modest stress-related selection effect. Given the large-cap focus of the Euro~500, this effect is expected to be small.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{EQDuration_NetPayout/usable_share_vs_excluded_median_leverage}
+\caption{\textsc{Stress-Bias Diagnostic: Coverage and Excluded-Firm Leverage}}
+\label{fig:stress_bias}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Top: share of usable observations by year. Bottom: median book leverage of excluded versus retained firm-years. Vertical lines mark crisis years.
+\end{minipage}
+\end{figure}
+
+
+
+%══════════════════════════════════════════════════════════════════════
+% B. FORECAST DURATION (FcstD) DETAILS
+%══════════════════════════════════════════════════════════════════════
+
+\section{FcstD Construction Details}
+\label{app:fcstd_details}
+
+This appendix provides supplementary diagnostics for the forecast-based duration measure (FcstD) described in Section~\ref{sec:meth_robustness}.
+
+
+% ── B.1  Analyst forecast coverage ──────────────────────────────
+\subsection{Analyst Forecast Coverage}
+\label{app:descriptives}
+
+Figure~\ref{fig:analyst_coverage} shows annual coverage by variable for the I/B/E/S consensus forecasts used in the FcstD construction. EPS and DPS estimates at the one-year-ahead horizon are the most consistently available series, with coverage expanding after 2000 and stabilising above 300 non-financial firms from the mid-2000s onward.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{LSEG_DataPull_AnalystBased/analystbased_coverage_annual}
+\caption{\textsc{Annual Data Coverage: Analyst Forecast Variables}}
+\label{fig:analyst_coverage}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Number of in-index firm-year observations with non-missing values for each analyst variable, covering consensus EPS, dividend per share, analyst counts, and long-term growth estimates as of December~31 each year. Sourced from LSEG I/B/E/S.
+\end{minipage}
+\end{figure}
+
+
+% ── B.2  ROE reversion illustration ──────────────────────────────
+\subsection{ROE Reversion in the Transition Zone}
+\label{app:roe_reversion}
+
+Figure~\ref{fig:roe_reversion} illustrates the assumed ROE path for two hypothetical firms: a high-profitability firm ($ROE_0 = 0.20$) and a low-profitability firm ($ROE_0 = 0.05$). During the explicit forecast horizon ($h = 1$--$3$), ROE is determined by analyst EPS forecasts. In the transition zone ($h = 4$--$30$), ROE reverts linearly toward the trailing five-year industry median ROE (here set to 0.12 for illustration) with weight $\alpha_h = (h - 3)/30$. The reversion length spans the full post-explicit horizon, leaving a small firm-specific residual at $h=30$ ($\alpha = 0.9$) so that cross-sectional heterogeneity in the WAM survives the steady-state phase.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{EQDuration_AnalystBased/roe_reversion_example}
+\caption{\textsc{ROE Reversion to Industry Median ROE}}
+\label{fig:roe_reversion}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Illustrative ROE paths for a high-ROE firm ($ROE_0 = 0.20$, blue) and a low-ROE firm ($ROE_0 = 0.05$, red). The explicit horizon ($h = 1$--$3$) uses analyst forecasts; the transition zone ($h = 4$--$30$) applies linear reversion toward the industry median ROE (dashed line) with reversion length 30~years.
+\end{minipage}
+\end{figure}
+
+
+% ── B.3  Duration over time ──────────────────────────────────────
+\subsection{FcstD Over Time}
+\label{app:fcstd_time}
+
+Figure~\ref{fig:fcstd_time} shows the median FcstD and interquartile range over the sample period. The measure is available from 1998 onward, with coverage improving substantially after 2003 as I/B/E/S analyst forecast availability expands for euro-area firms.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{EQDuration_AnalystBased/duration_fcstd_over_time}
+\caption{\textsc{Forecast Duration Over Time}}
+\label{fig:fcstd_time}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Median FcstD (solid line) and interquartile range (shaded area) for all usable firm-year observations, by year.
+\end{minipage}
+\end{figure}
+
+
+% ── B.4  Decile validation ───────────────────────────────────────
+\subsection{Payout Yield by FcstD Decile}
+\label{app:fcstd_decile}
+
+Figure~\ref{fig:fcstd_decile} reports median payout yield (DPS $\times$ shares / ME) and median duration by FcstD decile. Payout yield decreases monotonically from D1 (shortest duration, highest yield) to D10 (longest duration, lowest yield), confirming that FcstD ranks firms correctly along the earnings-timing dimension: short-duration firms distribute more of their earnings, while long-duration firms retain earnings for future growth.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{EQDuration_AnalystBased/fcstd_decile_payout_yield}
+\caption{\textsc{Payout Yield and Median Duration by FcstD Decile}}
+\label{fig:fcstd_decile}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Bars: median payout yield (\%, left axis) by FcstD decile. Line: median FcstD (years, right axis). Decile~1 is the shortest-duration group.
+\end{minipage}
+\end{figure}
+
+
+% ── B.5  Relationship between FcstD and NpD (consolidated) ───────
+\subsection{Relationship Between FcstD and NpD}
+\label{app:fcstd_npd}
+
+The Macaulay form of FcstD specified in equation~\eqref{eq:dur_fcstd} restricts the duration to a weighted-average maturity of the explicit-horizon dividend forecasts and, by construction, sets cross-sectional dispersion by the projected ROE and payout-fade paths alone. Under a common discount rate of $r=0.12$ and ROE that reverts toward the industry median, those paths converge across firms within the projection window, leaving a relatively narrow band of FcstD values (Section~\ref{sec:meth_robustness}). The cross-section overlaps only weakly with NpD: the Spearman rank correlation is $\rho \approx 0.02$, with a Pearson correlation of similar magnitude.
+
+This near-orthogonality is informative rather than a defect. NpD is identified from firm-specific VAR-implied payout dynamics combined with a firm-specific implied discount rate, both of which contribute to its cross-sectional power. FcstD is identified from analyst-implied earnings paths discounted at a common rate, and the standard \citet{gebhardt2001toward} tradition assumes a homogeneous mean-reverting profitability profile. The two constructions therefore isolate genuinely different facets of cash-flow timing in this large-cap sample.\footnote{An earlier specification appended a residual terminal value $TV = \max(ME - \sum PV(CF), 0)$ to the explicit-horizon WAM. That construction imposed a higher correlation with NpD (Spearman $\rho \approx 0.29$) but only because the residual $TV$ loaded both measures on the common valuation-level dimension: the median $TV/ME$ in the filtered sample was approximately $54\%$ and the cross-sectional Spearman correlation between $30 \cdot TV/ME$ and total FcstD was $\rho \approx 0.97$, so the bulk of cross-sectional FcstD variation reflected market-to-book heterogeneity rather than earnings-timing differences. Removing $TV$ isolates the cash-flow-timing dimension at the cost of cross-sectional power. The Macaulay form is also less mechanically tied to $B/M$ ($\rho \approx -0.30$ versus $-0.38$ before).}
+
+
+%══════════════════════════════════════════════════════════════════════
+% C. EVENT-STUDY ROBUSTNESS FIGURES
+%══════════════════════════════════════════════════════════════════════
+
+\section{Event-Study Robustness Figures}
+\label{app:robustness_figures}
+
+This appendix collects the coefficient-plot diagnostics accompanying the robustness checks summarised in Section~\ref{sec:res_validation} and Table~\ref{tab:robustness_summary}. Each figure displays the $ShockMP \times NpD$ and $ShockInfo \times NpD$ interaction coefficients with 95\% confidence intervals (event-date-clustered) for the event-day return $AR_{0}$ and the two-day cumulative return $AR_{0,1}$, under the alternative specification indicated in the caption.
+
+
+% ── C.1  Time subsamples ─────────────────────────────────────────
+\subsection{Time Subsamples}
+\label{app:rob_time}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_time_subsamples}
+\caption{\textsc{Time Subsamples}}
+\label{fig:rob_time_subsamples}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Model~4 coefficients estimated separately for pre-GFC (before 2008-09-01), post-GFC, pre-QE (before 2015-01-22), post-QE, and post-2010 subsamples.
+\end{minipage}
+\end{figure}
+
+
+% ── C.2  Influential events ──────────────────────────────────────
+\subsection{Influential Events}
+\label{app:rob_influential}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_excl_influential}
+\caption{\textsc{Excluding the Ten Largest $|ShockMP|$ Events}}
+\label{fig:rob_excl_influential}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Model~4 coefficients before and after excluding the ten ECB meetings with the largest absolute monetary policy surprise.
+\end{minipage}
+\end{figure}
+
+
+% ── C.3  Winsorized returns ──────────────────────────────────────
+\subsection{Winsorized Returns}
+\label{app:rob_winsorized}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_winsorized}
+\caption{\textsc{Winsorized Abnormal Returns}}
+\label{fig:rob_winsorized}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Model~4 coefficients when abnormal returns are winsorized at the 1st and 99th percentiles within each event date.
+\end{minipage}
+\end{figure}
+
+
+% ── C.4  CAPM-adjusted AR ────────────────────────────────────────
+\subsection{CAPM-Adjusted Abnormal Returns}
+\label{app:rob_capm}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_capm_ar}
+\caption{\textsc{Market-Adjusted vs.\ CAPM-Adjusted Abnormal Returns}}
+\label{fig:rob_capm_ar}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Model~4 coefficients when the dependent variable is replaced with CAPM-adjusted abnormal returns ($r_{i,t} - r_{f,t} - \hat{\beta}_i (r_{m,t} - r_{f,t})$).
+\end{minipage}
+\end{figure}
+
+
+% ── C.5  Long-short portfolio ────────────────────────────────────
+\subsection{Quintile Long-Short Portfolio}
+\label{app:rob_portfolio}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_portfolio_q20q80}
+\caption{\textsc{Q20/Q80 Long-Short Portfolio}}
+\label{fig:rob_portfolio_q20q80}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Nonparametric counterpart to the main regression. A long-short portfolio buys the shortest-duration quintile and sells the longest, and its abnormal return is regressed on $ShockMP$ and $ShockInfo$ with event fixed effects.
+\end{minipage}
+\end{figure}
+
+
+% ── C.6  Sign asymmetry ──────────────────────────────────────────
+\subsection{Tightening versus Easing Surprises}
+\label{app:rob_sign}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_sign_asymmetry}
+\caption{\textsc{Sign Asymmetry of the Monetary Policy Shock}}
+\label{fig:rob_sign_asymmetry}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Model~4 coefficients estimated separately on subsamples of meetings with contractionary ($ShockMP > 0$) and expansionary ($ShockMP < 0$) surprises.
+\end{minipage}
+\end{figure}
+
+
+% ── C.7  Poor Man's decomposition ────────────────────────────────
+\subsection{Poor-Man's Decomposition}
+\label{app:rob_pm}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_pm_decomp}
+\caption{\textsc{Median Rotation vs.\ Poor-Man's Decomposition}}
+\label{fig:rob_pm_decomp}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Model~4 coefficients under the alternative poor-man's implementation of the sign restrictions of \citet{jarocinski2020deconstructing}, which assigns the full surprise to the shock component consistent with the observed equity reaction.
+\end{minipage}
+\end{figure}
+
+
+% ── C.8  Quintile monotonicity ───────────────────────────────────
+\subsection{Quintile Monotonicity}
+\label{app:rob_quintile}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_quintile_monotonicity}
+\caption{\textsc{Duration-Quintile Monotonicity}}
+\label{fig:rob_quintile_monotonicity}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} $ShockMP$ loading estimated separately within each $NpD$ quintile (Q3 is the omitted reference).
+\end{minipage}
+\end{figure}
+
+
+%══════════════════════════════════════════════════════════════════════
+% D. ALTERNATIVE DURATION MEASURES: FULL M1-M5 GRID
+%══════════════════════════════════════════════════════════════════════
+
+\section{Alternative Duration Measures: Full M1--M6 Grid}
+\label{app:altmeasure_figures}
+
+This appendix complements the compact Model~4 summary in Section~\ref{sec:res_altmeasures} (Table~\ref{tab:rob_m4_compact}) by reporting the full M1--M6 regression grids and the corresponding coefficient plots for the four alternative duration proxies. The two subsections follow the conceptual grouping of Section~\ref{sec:meth_robustness}: earnings-timing (FcstD and $-E/P$) and payout-value ($-SY$ and $-B/M$).
+
+
+% ── D.1  Earnings-timing group ───────────────────────────────────
+\subsection{Earnings-Timing Proxies: FcstD and E/P}
+\label{app:altmeasure_earnings}
+
+Across the five specifications, $-E/P$ delivers a consistently negative $ShockMP$ coefficient that gains significance once the beta and size/leverage interactions enter (M2 onward), peaking at $-0.0067^{**}$ ($t = -2.12$) in M4 on the event-day return. FcstD remains essentially zero throughout, consistent with the structural compression of the Macaulay form documented in Section~\ref{sec:meth_robustness}.
+
+\input{tables/ECBShocks_Equities_Regressions/tab_rob_earnings}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_earnings_timing}
+\caption{\textsc{Earnings-Timing Duration Proxies: FcstD and E/P}}
+\label{fig:rob_earnings_timing}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Coefficient estimates on the duration-shock interaction across Models~M1--M6 for the forecast-based duration measure (FcstD, left) and the earnings-to-price ratio (E/P, right), with 95\% confidence intervals (event-date-clustered). Top row: $ShockMP \times \text{proxy}$. Bottom row: $ShockInfo \times \text{proxy}$. Dependent variable: $AR_{0,1}$.
+\end{minipage}
+\end{figure}
+
+
+% ── D.2  Payout-value group ──────────────────────────────────────
+\subsection{Payout and Value Proxies: Shareholder Yield and Book-to-Market}
+\label{app:altmeasure_payval}
+
+The $-SY$ proxy carries a small positive $ShockMP$ coefficient throughout the M1--M6 grid (the opposite of the duration prediction), peaking at $+0.0072^{*}$ on $AR_{0,1}$ in M4. The $-B/M$ coefficient runs from $+0.0064$ in M1 to $+0.0012$ in M4 on the event-day return, statistically indistinguishable from zero once the standard cross-sectional controls absorb the shared variation between the proxy and the book-to-market control.
+
+\input{tables/ECBShocks_Equities_Regressions/tab_rob_payval}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_payout_value}
+\caption{\textsc{Payout and Value Duration Proxies: SY (gross) and B/M}}
+\label{fig:rob_payout_value}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Coefficient estimates on the duration-shock interaction across Models~M1--M6 for the gross shareholder yield (SY, left) and the book-to-market ratio (B/M, right), with 95\% confidence intervals (event-date-clustered). Top row: $ShockMP \times \text{proxy}$. Bottom row: $ShockInfo \times \text{proxy}$. Dependent variable: $AR_{0,1}$.
+\end{minipage}
+\end{figure}
+
+%══════════════════════════════════════════════════════════════════════
+% E. INDEX-LEVEL REGRESSION FIGURES
+%══════════════════════════════════════════════════════════════════════
+
+\section{Index-Level Regression Figures}
+\label{app:index_figures}
+
+This appendix collects the graphical counterparts to the index-level regression results reported in Section~\ref{sec:res_index}. Figure~\ref{fig:index_dur_ts} documents the aggregate duration series that enters the right-hand side of the index regressions; Figures~\ref{fig:index_thresholds}--\ref{fig:index_subperiod_delta} visualise the three robustness dimensions summarised in Tables~\ref{tab:index_robustness_summary} and~\ref{tab:index_subperiod}.
+
+
+% ── E.1  Aggregate duration series ───────────────────────────────
+\subsection{Aggregate Market Duration Over Time}
+\label{app:index_duration_ts}
+
+Figure~\ref{fig:index_dur_ts} plots the value-weighted aggregate net payout duration of the Euro~500 using the one-year-lag convention $\overline{NpD}_{y(t)-1}$ described in Section~\ref{sec:meth_index}. The series moves gradually over the sample, which is the motivation for the regime-split design: effective identifying variation is a handful of standard deviations over two decades rather than several hundred firm-level observations per event.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Index_Regressions/plot_market_duration_timeseries}
+\caption{\textsc{Euro~500 Aggregate Net Payout Duration}}
+\label{fig:index_dur_ts}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Annual value-weighted aggregate NpD of non-financial Euro~500 constituents, one-year lag $\overline{NpD}_{y-1}$ as used in the index-level regressions (Section~\ref{sec:meth_index}). Value weights based on contemporaneous firm market capitalisation at fiscal year-end.
+\end{minipage}
+\end{figure}
+
+
+% ── E.2  Alternative regime thresholds ──────────────────────────
+\subsection{Alternative Regime Thresholds}
+\label{app:index_thresholds}
+
+Figure~\ref{fig:index_thresholds} visualises the $\Delta\gamma_1$ High-minus-Low differences at the three regime thresholds reported in Table~\ref{tab:index_robustness_summary} and discussed in Section~\ref{sec:res_index}: $-0.083$ at the median split ($t = -0.91$), $-0.117$ at P33/P67 ($t = -1.07$), and $-0.242$ at P25/P75 ($t = -2.83$, $p = 0.005$). The dose-response is monotone: tighter thresholds that drop the middle of the duration distribution widen the difference and sharpen its statistical precision.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{ECBShocks_Index_Regressions/plot_threshold_robustness}
+\caption{\textsc{High-minus-Low $\Delta\gamma_1$ Across Alternative Regime Thresholds}}
+\label{fig:index_thresholds}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Bars show $\Delta\gamma_1 = \gamma_1^{\text{High}} - \gamma_1^{\text{Low}}$ on $R_{0,1}$ at the P50/P50 (median), P33/P67, and P25/P75 duration splits. Whiskers are 95\% confidence intervals based on the Welch-type pooled standard error $\sqrt{(SE^{\text{High}})^2 + (SE^{\text{Low}})^2}$.
+\end{minipage}
+\end{figure}
+
+
+% ── E.3  Rolling regime difference ──────────────────────────────
+\subsection{Rolling 5-Year Regime Difference}
+\label{app:index_rolling}
+
+Figure~\ref{fig:index_rolling} plots the rolling 5-year window $\Delta\gamma_1$ with structural-break markers at the Global Financial Crisis and the onset of ECB quantitative easing. With annual duration, each 60-month window contains only five distinct regressor values, so individual points should be read as directional rather than precise. The figure is nonetheless the direct visual counterpart to the rolling-window row of Table~\ref{tab:index_robustness_summary} and motivates the subperiod analysis in Table~\ref{tab:index_subperiod}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Index_Regressions/plot_rolling_regime_delta}
+\caption{\textsc{Rolling 5-Year $\Delta\gamma_1$ Over Time}}
+\label{fig:index_rolling}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} 60-month rolling window estimates of the High-minus-Low regime difference $\Delta\gamma_1$ on $R_{0,1}$, plotted at the window end date. Shaded regions separate sign-consistent (green, $\Delta < 0$) from sign-inconsistent (red, $\Delta > 0$) windows. Vertical dotted lines mark the GFC cut (September~2008) and QE onset (January~2015).
+\end{minipage}
+\end{figure}
+
+
+% ── E.4  Subperiod regime analysis ──────────────────────────────
+\subsection{Subperiod Regime Analysis}
+\label{app:index_subperiod}
+
+Figure~\ref{fig:index_subperiod_delta} visualises the subperiod evidence reported in Table~\ref{tab:index_subperiod}. Each pair of bars shows the High-minus-Low $\Delta\beta$(ShockMP) in the pre- and post-cut halves of the three structural breaks (GFC, ZLB, COVID). The pattern is sharp: all three post-cut deltas are significantly negative ($-0.350$ post-GFC, $-0.232$ post-ZLB, $-0.277$ post-COVID), while the pre-cut counterparts cluster near zero and are statistically indistinguishable from it. The post-crisis localisation discussed in Section~\ref{sec:res_index} is therefore visible at every structural break in the sample.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ECBShocks_Index_Regressions/subperiod_regime_delta}
+\caption{\textsc{High-minus-Low $\Delta\beta$(ShockMP) Across Subperiod Halves}}
+\label{fig:index_subperiod_delta}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Pre- vs.\ post-cut High-minus-Low regime differences on $R_{0,1}$ at the three structural breaks: GFC (September~2008), ZLB (January~2014), and COVID (March~2020). Bar colour indicates sign (green for the predicted negative sign, red otherwise); whiskers denote 95\% confidence intervals from the Welch-type pooled standard error. See Table~\ref{tab:index_subperiod} for numerical values.
+\end{minipage}
+\end{figure}

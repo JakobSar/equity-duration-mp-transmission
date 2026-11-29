@@ -1,0 +1,66 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{titlesec}
+
+\geometry{margin=2.5cm}
+\setstretch{1.15}
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+
+\begin{document}
+
+\begin{center}
+    \Large \textbf{Paper Summary: Dechow, Sloan \& Soliman (2004)} \\[0.3cm]
+    \normalsize \textit{``Implied Equity Duration: A New Measure of Equity Risk''} \\[0.2cm]
+    \textit{Review of Accounting Studies, 9(2--3), 197--228}
+\end{center}
+
+\section*{Core Idea}
+Dechow, Sloan, and Soliman (2004) introduce \textbf{Equity Duration} as a new measure of equity risk—directly analogous to bond duration but applied to stocks. 
+
+Just as bond duration measures a bond’s sensitivity to changes in the discount rate, equity duration captures how sensitive a firm’s stock price is to changes in the cost of equity or discount rate. Formally:
+\[
+D_E = -\frac{1}{P} \cdot \frac{\partial P}{\partial r}
+\]
+where \( P \) is the stock price and \( r \) the discount rate. Firms whose value depends more on distant future cash flows exhibit \textbf{longer equity duration} and greater sensitivity to interest-rate or discount-rate changes.
+
+\section*{Methodology}
+The authors employ a \textbf{Residual Income Valuation Model (RIV)} to estimate implied equity duration:
+\[
+P_t = B_t + \sum_{i=1}^{\infty} \frac{E_t(RI_{t+i})}{(1+r)^i}
+\]
+with
+\[
+RI_{t+i} = (ROE_{t+i} - r) \cdot B_{t+i-1}
+\]
+where \( B_t \) is the book value, \( RI_{t+i} \) residual income, and \( r \) the cost of equity. 
+
+Using accounting data and analyst forecasts, they estimate the timing and distribution of residual income and compute the \textbf{implied equity duration} as the weighted average time until those residual incomes are realized.
+
+\section*{Main Findings}
+\begin{itemize}
+    \item \textbf{Variation across firms:} Growth firms (with higher expected future profitability) have longer equity durations than value firms.
+    \item \textbf{Return implications:} Long-duration firms are more sensitive to discount-rate changes and macroeconomic conditions (e.g., interest rates).
+    \item \textbf{Cross-sectional patterns:} Duration explains differences in expected stock returns beyond market, size, and book-to-market factors.
+    \item \textbf{Interpretation:} Equity duration links valuation, accounting information, and macro risk exposure.
+\end{itemize}
+
+\section*{Conceptual Contributions}
+\begin{itemize}
+    \item Establishes equity duration as a \textbf{structural concept} in asset pricing.
+    \item Provides a framework to measure \textbf{interest-rate sensitivity} and discount-rate risk at the firm level.
+    \item Suggests that equity duration helps explain anomalies such as the value--growth spread.
+\end{itemize}
+
+\section*{Relevance for This Research}
+For the topic \textit{``Equity Duration and Monetary Policy Transmission in Europe''}, this paper provides the theoretical foundation:
+\begin{itemize}
+    \item Monetary policy primarily affects discount rates (risk-free rate and risk premia).
+    \item Firms with higher equity duration should react more strongly to monetary policy shocks.
+    \item The measurement approach can be adapted to estimate firm-level equity duration for STOXX~600 firms and test sensitivity to ECB policy shocks.
+\end{itemize}
+
+\end{document}

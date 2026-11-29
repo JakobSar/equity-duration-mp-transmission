@@ -1,0 +1,220 @@
+\documentclass[a4paper,12pt]{article}
+
+% ── Encoding & Language ──────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+
+% ── Font ─────────────────────────────────────────────────────────────
+% Serif body font: classic PostScript Times (via mathptmx). Thinner strokes
+% than newtxtext; the traditional AER/JFE look from the 1990s–2010s.
+\usepackage{mathptmx}
+
+% ── Page Layout ──────────────────────────────────────────────────────
+\usepackage{geometry}
+\geometry{margin=2cm}
+\usepackage{setspace}
+\usepackage{float}
+\setstretch{1.2}
+\setlength{\parindent}{2.6em}
+
+% Tighter spacing around floats (default \textfloatsep is ~20pt and looks too airy
+% with minipage-based notes blocks under figures).
+\setlength{\textfloatsep}{10pt plus 2pt minus 4pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+
+% ── Section Formatting (AER-inspired, dezent) ───────────────────────
+\usepackage{titlesec}
+% Sections: centered, small caps, not bold
+\titleformat{\section}[block]
+  {\normalsize\scshape\centering}{\thesection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6\baselineskip}{0.8\baselineskip}
+% Subsections: left-aligned, italic, not bold
+\titleformat{\subsection}[block]
+  {\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{1.2\baselineskip}{0.5\baselineskip}
+% Subsubsections: run-in, italic
+\titleformat{\subsubsection}[runin]
+  {\normalsize\itshape}{\thesubsubsection.}{0.4em}{}[.\hspace{0.4em}]
+\titlespacing*{\subsubsection}{0pt}{0.6\baselineskip}{0.4em}
+% Paragraph: bold, run-in, tighter vertical spacing (default 3.25ex is too airy
+% after figures and tables).
+\titleformat{\paragraph}[runin]
+  {\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.6\baselineskip}{0.6em}
+
+% ── Math ─────────────────────────────────────────────────────────────
+\usepackage{amsmath,amssymb}
+
+% ── Tables & Figures ─────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{graphs/}}
+\usepackage[
+  font=footnotesize,
+  labelfont=sc,
+  labelsep=period,
+  justification=justified,
+  singlelinecheck=true,
+  skip=10pt,
+  belowskip=0pt,
+  width=\textwidth
+]{caption}
+
+% ── Lists ────────────────────────────────────────────────────────────
+\usepackage{enumitem}
+
+% ── Colours ──────────────────────────────────────────────────────────
+\usepackage{xcolor}
+\definecolor{darkblue}{RGB}{32, 46, 79}
+
+% ── Typography Extras ────────────────────────────────────────────────
+\usepackage{textcomp}
+\usepackage{eurosym}
+
+% ── Ragged2e (for justified text inside centred environments) ───────
+\usepackage{ragged2e}
+
+% ── Citations ────────────────────────────────────────────────────────
+\usepackage[round]{natbib}
+
+% ── Hyperlinks (load last) ───────────────────────────────────────────
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=darkblue,
+  citecolor=darkblue,
+  urlcolor=darkblue,
+  bookmarks=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  bookmarksnumbered=true,
+  bookmarksdepth=subsection,
+  pdftitle={The Equity Duration Channel of ECB Monetary Policy Transmission},
+  pdfauthor={Jakob Sarrazin},
+  pdfsubject={Working Paper - Draft},
+  unicode=true,
+}
+\usepackage{bookmark}
+
+% ═════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Title Page ───────────────────────────────────────────────────────
+\begin{titlepage}
+\centering
+\setstretch{1.0}
+\renewcommand{\thefootnote}{\textdagger}  % dagger marker for the author's email footnote
+
+\vspace*{0.3cm}
+
+% Title: non-bold, tight line spacing
+{\Huge The Equity Duration Channel of\\ECB Monetary Policy Transmission\par}
+
+\vspace{1.3cm}
+
+% Author
+{\large Jakob Sarrazin\par}
+
+\vspace{0.9cm}
+
+% Info block — acknowledgements footnote attached to "Working Paper - Draft"
+{\normalsize\scshape Working Paper -- Draft\footnote{I am deeply grateful to Andrej Mijakovic for his supervision throughout this project: for our regular meetings, whose discussions provided the decisive impulses that shaped the direction of this thesis, and for his prompt responsiveness whenever I needed further input. In preparing the thesis, I used AI-based tools (Claude Code and OpenAI Codex for coding assistance; Claude Opus, Claude Sonnet, and GPT for literature search and writing feedback); all substantive analytical decisions, interpretations, and final formulations are my own. All remaining errors are my own. The complete code and replication materials are available at \url{https://github.com/JakobSar/Masterthesis_EQDuration_Policy_Transmission}. \textit{E-mail:} \href{mailto:sarrazin.jakob@gmail.com}{sarrazin.jakob@gmail.com}.}\par}
+
+\vspace{1.2cm}
+
+{\normalsize August 21, 2026\par}
+
+
+\vspace{1.6cm}
+
+% Abstract — paper-style, justified block with indented margins
+\begin{minipage}{0.82\textwidth}
+{\centering\scshape\small Abstract\par}
+\vspace{0.5em}
+\begin{spacing}{1.15}
+\small\justifying\noindent
+The Gordon growth model predicts that equity duration governs the cross-sectional response of stock prices to interest-rate surprises through the discounting channel of monetary policy. I test this prediction at the firm level for the European Central Bank (ECB), combining the net payout duration measure of \citet{gonccalves2021short} on a quarterly-rebalanced panel of the 500 largest euro-area firms (1999--2025) with the sign-restriction shock decomposition of \citet{jarocinski2020deconstructing}. Long-duration firms decline significantly more than short-duration firms after a contractionary monetary policy surprise, while the central bank information component leaves the duration cross-section unaffected, matching the cross-shock pattern of a pure-discounting channel. The effect concentrates in tightening surprises, remains significant in both pre- and post-crisis subperiods, and is robust to a pre-announcement placebo and to CAPM-adjusted abnormal returns. At the index level, the continuous duration interaction is statistically inconclusive, but a high-versus-low duration regime split yields a significantly stronger market reaction in every post-crisis subperiod, consistent with the firm-level cross-section.
+\end{spacing}
+
+\vspace{0.8em}
+
+\small\justifying\noindent
+\textit{JEL Classification:} E44, E52, E58, G12, G14.\\
+\textit{Keywords:} Equity duration, monetary policy transmission, European Central Bank, event study, cross-sectional asset pricing.
+\end{minipage}
+
+\vfill
+
+\end{titlepage}
+
+% Reset footnote marker and counter for the main text (arabic numerals from 1)
+\renewcommand{\thefootnote}{\arabic{footnote}}
+\setcounter{footnote}{0}
+
+% ── Table of Contents ────────────────────────────────────────────────
+\newpage
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+
+% ═════════════════════════════════════════════════════════════════════
+% MAIN TEXT
+% ═════════════════════════════════════════════════════════════════════
+
+\pagenumbering{arabic}
+\input{sections/sec1_introduction}
+\input{sections/sec2_literature}
+\input{sections/sec3_data}
+\input{sections/sec4_methodology}
+\input{sections/sec5_results}
+\input{sections/sec6_discussion}
+\input{sections/sec7_conclusion}
+
+% ═════════════════════════════════════════════════════════════════════
+% REFERENCES
+% ═════════════════════════════════════════════════════════════════════
+
+\newpage
+\begingroup
+\setstretch{1.0}
+\bibliographystyle{apalike}
+\bibliography{references}
+\endgroup
+
+% ═════════════════════════════════════════════════════════════════════
+% APPENDIX
+% ═════════════════════════════════════════════════════════════════════
+
+\newpage
+\appendix
+% Show a single "Appendix" entry in the ToC, hide its sub-sections
+\phantomsection
+\addcontentsline{toc}{section}{Appendix}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
+\input{sections/appendix}
+
+% ═════════════════════════════════════════════════════════════════════
+% DECLARATION OF AUTHORSHIP
+% ═════════════════════════════════════════════════════════════════════
+
+\newpage
+\phantomsection
+\addcontentsline{toc}{section}{Declaration of Authorship}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
+\section*{Declaration of Authorship}
+
+\vspace{1em}
+
+\noindent
+I, Jakob Sarrazin, hereby declare that the master's thesis entitled ``The Equity Duration Channel of ECB Monetary Policy Transmission'' is entirely my own work, and that I have employed no sources or aids other than the ones listed. I have clearly marked and acknowledged all ideas and illustrations that have been taken directly or indirectly from the works of others. I also confirm that this thesis has not been submitted in this form, or a similar form, to any other academic institution.
+
+\vspace{3em}
+
+\noindent
+\begin{tabular}{@{}p{0.45\textwidth}@{\hspace{0.1\textwidth}}p{0.45\textwidth}@{}}
+\hrulefill & \hrulefill \\
+Place, Date & Jakob Sarrazin \\
+\end{tabular}
+
+\end{document}

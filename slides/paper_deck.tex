@@ -1,0 +1,1299 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usetheme{metropolis}
+\setlength{\parindent}{0pt}
+\setbeamersize{text margin left=0.65cm, text margin right=0.65cm}
+\metroset{block=fill, progressbar=frametitle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{xcolor,graphicx,tikz,booktabs,colortbl}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{array,multirow}
+\usepackage{hyperref}
+
+\usepackage{fontspec}
+\setsansfont{Alegreya Sans}[
+  UprightFont=* Regular,
+  BoldFont=* Bold,
+  ItalicFont=* Italic,
+  BoldItalicFont=* Bold Italic]
+\renewcommand{\familydefault}{\sfdefault}
+
+\usepackage{graphicx}
+% Figures: graphs from ../data/graphs, slide-specific figures from the local graphs/ folder
+\graphicspath{{../data/graphs/}{graphs/}}
+
+
+% ── Colour palette ────────────────────────────────────────────────────────────
+\definecolor{UBCblue}{rgb}{0.04706,0.13725,0.26667}
+\definecolor{UBCgrey}{rgb}{0.3686,0.5255,0.6235}
+\definecolor{UBCbar}{rgb}{0.5137,0.6000,0.6902}
+\definecolor{UBClight}{RGB}{235,240,248}
+
+\definecolor{Ctf}{RGB}{225,245,238}  \definecolor{Cts}{RGB}{15,110,86}   \definecolor{Ctt}{RGB}{8,80,65}
+\definecolor{Cpf}{RGB}{238,237,254}  \definecolor{Cps}{RGB}{83,74,183}   \definecolor{Cpt}{RGB}{60,52,137}
+\definecolor{Caf}{RGB}{250,238,218}  \definecolor{Cas}{RGB}{186,117,23}  \definecolor{Cat}{RGB}{99,56,6}
+\definecolor{Cgf}{RGB}{241,239,232}  \definecolor{Cgs}{RGB}{95,94,90}    \definecolor{Cgt}{RGB}{50,50,48}
+\definecolor{Crf}{RGB}{252,235,235}  \definecolor{Crs}{RGB}{163,45,45}   \definecolor{Crt}{RGB}{130,30,30}
+
+% ── Beamer colours ────────────────────────────────────────────────────────────
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{bg=white,fg=Cgt}
+\setbeamercolor{frametitle}{bg=UBCblue,fg=white}
+\setbeamercolor{alerted text}{fg=Crs}
+\setbeamercolor{progress bar}{fg=UBCbar}
+\setbeamercolor{title separator}{fg=UBCgrey}
+\setbeamercolor{section title}{fg=UBCblue}
+\setbeamercolor{block title}{bg=UBClight,fg=UBCblue}
+\setbeamercolor{block body}{bg=UBClight!50}
+\makeatletter
+\setlength{\metropolis@progressinheadfoot@linewidth}{1pt}
+\makeatother
+
+% ── Itemize style ────────────────────────────────────────────────────────────
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\small\textendash}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.15ex}{\scriptsize$\circ$}}
+
+% ── TikZ node styles ─────────────────────────────────────────────────────────
+\tikzset{
+  tbox/.style={rounded corners=3pt,draw=Cts,fill=Ctf,text=Ctt,
+               font=\small,inner sep=5pt,align=center},
+  pbox/.style={rounded corners=3pt,draw=Cps,fill=Cpf,text=Cpt,
+               font=\small,inner sep=5pt,align=center},
+  abox/.style={rounded corners=3pt,draw=Cas,fill=Caf,text=Cat,
+               font=\small,inner sep=5pt,align=center},
+  gbox/.style={rounded corners=3pt,draw=Cgs,fill=Cgf,text=Cgt,
+               font=\small,inner sep=5pt,align=center},
+  rbox/.style={rounded corners=3pt,draw=Crs,fill=Crf,text=Crt,
+               font=\small,inner sep=5pt,align=center},
+  arr/.style={-{Stealth[length=4pt,width=3pt]},thick,color=UBCgrey},
+}
+
+% ── Helpers ───────────────────────────────────────────────────────────────────
+\newcommand{\yes}{\textcolor{Cts}{$\checkmark$}}
+\newcommand{\no}{\textcolor{Crs}{$\times$}}
+\newcommand{\sig}[1]{\textcolor{Crs}{\textbf{#1}}}
+\newcommand{\mynote}[1]{{\footnotesize\textcolor{UBCgrey}{#1}}}
+
+% ── Title info ────────────────────────────────────────────────────────────────
+\title{Equity Duration and the Transmission of ECB Monetary Policy}
+\subtitle{Firm-Level Evidence from the Euro 500}
+\author{Jakob Sarrazin}
+\institute{University of Mannheim\\
+  Supervised by Prof.\ Andrej Mijakovic}
+\date{\today}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\maketitle
+
+%--- Frame: Outline ---
+\begin{frame}{Structure of the Paper}
+\begin{center}
+\begin{tikzpicture}
+\node[pbox, text width=2.9cm, minimum height=1.9cm] (s1) at (0,0)
+  {\textbf{1. Motivation and\\Contribution}\\[3pt]\footnotesize Question, literature};
+\node[tbox, text width=2.9cm, minimum height=1.9cm, right=0.45cm of s1] (s2)
+  {\textbf{2. Conceptual\\Framework}\\[3pt]\footnotesize Predictions};
+\node[gbox, text width=2.9cm, minimum height=1.9cm, right=0.45cm of s2] (s3)
+  {\textbf{3. Data}\\[3pt]\footnotesize Euro 500, firm data,\\ECB shocks};
+\node[abox, text width=2.9cm, minimum height=1.9cm, right=0.45cm of s3] (s4)
+  {\textbf{4. Net Payout\\Duration}\\[3pt]\footnotesize Construction, estimates};
+\draw[arr] (s1.east) -- (s2.west);
+\draw[arr] (s2.east) -- (s3.west);
+\draw[arr] (s3.east) -- (s4.west);
+
+\node[gbox, text width=2.9cm, minimum height=1.9cm, below=0.9cm of s1] (s5)
+  {\textbf{5. Empirical Design}\\[3pt]\footnotesize Firm-level event study};
+\node[rbox, text width=2.9cm, minimum height=1.9cm, right=0.45cm of s5] (s6)
+  {\textbf{6. Results}\\[3pt]\footnotesize Three findings};
+\node[tbox, text width=2.9cm, minimum height=1.9cm, right=0.45cm of s6] (s7)
+  {\textbf{7. Robustness}\\[3pt]\footnotesize Placebo, subsamples,\\alternative proxy};
+\node[pbox, text width=2.9cm, minimum height=1.9cm, right=0.45cm of s7] (s8)
+  {\textbf{8. Aggregate\\Evidence}\\[3pt]\footnotesize Index level};
+\draw[arr] (s5.east) -- (s6.west);
+\draw[arr] (s6.east) -- (s7.west);
+\draw[arr] (s7.east) -- (s8.west);
+\draw[arr] (s4.south) -- ++(0,-0.45) -| (s5.north);
+
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  SECTION 1 — INTRODUCTION
+% ─────────────────────────────────────────────────────────────────────────────
+\section{1. Motivation and Contribution}
+
+%--- Frame: Motivation ---
+\begin{frame}{1. Motivation: How Does Monetary Policy Reach Stock Prices?}
+\begin{columns}[T]
+\column{0.54\textwidth}
+\small
+\textbf{The textbook channel} \mynote{(Gordon growth model)}
+\vspace{-0.25cm}
+\[
+P=\frac{D}{r-g}
+\qquad
+\text{\scriptsize $P$ price, $D$ dividend, $r$ discount rate, $g$ growth}
+\]
+\vspace{-0.55cm}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item A rate surprise raises $r$, so $P$ falls. Firms with a small $r-g$ (cash flows far out) lose more in \%
+\end{itemize}
+\vspace{-0.1cm}
+\textbf{Does it operate?}
+\vspace{-0.2cm}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item Old view: equity premium, not rates \mynote{(Bernanke \& Kuttner 2005)}
+  \item New view: the risk-free yield curve \mynote{(Nagel \& Xu 2024)}
+\end{itemize}
+\vspace{-0.1cm}
+\textbf{But it depends on why rates move}
+\vspace{-0.2cm}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item Only ``pure discounting'' moves valuations \mynote{(Gormsen \& Lazarus 2026)}
+  \item Announcements mix policy and economic news \mynote{(Jaroci\'nski \& Karadi 2020)}
+\end{itemize}
+
+\column{0.45\textwidth}
+\vspace{0.1cm}
+\begin{tikzpicture}
+\node[abox, text width=1.75cm, minimum height=1.5cm] (b2) at (0,0)
+  {\footnotesize\textbf{Growth\\news}\\[2pt]\scriptsize rate and cash flows offset};
+\node[rbox, text width=1.75cm, minimum height=1.5cm, left=0.25cm of b2] (b1)
+  {\footnotesize\textbf{Pure\\discounting}\\[2pt]\scriptsize price falls with duration};
+\node[pbox, text width=1.75cm, minimum height=1.5cm, right=0.25cm of b2] (b3)
+  {\footnotesize\textbf{Risk /\\uncertainty}\\[2pt]\scriptsize sign unclear};
+\node[gbox, text width=6.1cm, minimum height=0.7cm, above=0.5cm of b2] (a)
+  {\textbf{ECB rate surprise}};
+\draw[arr] (a.south) -- ++(0,-0.22) -| (b1.north);
+\draw[arr] (a.south) -- (b2.north);
+\draw[arr] (a.south) -- ++(0,-0.22) -| (b3.north);
+\node[tbox, text width=6.1cm, inner sep=5pt, below=0.35cm of b2] (q)
+  {\textbf{Question}\\[2pt]\footnotesize
+   Which part of an ECB surprise reaches stock prices through discounting?\\[2pt]
+   \textbf{Test:} if it is discounting, long-duration firms must fall more, and only for that part of the surprise.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+%--- Frame: This paper ---
+\begin{frame}{1. This Paper}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\small
+\textbf{What I do}
+\vspace{-0.2cm}
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item Construct the \emph{Euro 500}: the 500 largest euro-area firms, 1999--2025
+  \item Estimate firm-level \emph{net payout duration} (NpD) following Gon\c{c}alves (2021)
+  \item Split 312 ECB announcements into a \emph{policy} and an \emph{information} shock (Jaroci\'nski \& Karadi 2020); add the \emph{long-end} surprise
+  \item Compare firms \emph{within the same announcement}: do long-duration firms react differently, and to which part?
+\end{itemize}
+
+\column{0.5\textwidth}
+\small
+\textbf{What I find}\\[4pt]
+\begin{tikzpicture}
+  \node[rbox, text width=6.9cm, inner sep=4pt, align=left] {%
+    \footnotesize\textbf{1. Policy shocks sort firms by duration.}\\
+    ShockMP $\times$ NpD $=-0.0177^{***}$ (two-day return). One SD of duration adds about 9\% to the market's response.};
+\end{tikzpicture}
+
+\vspace{0.12cm}
+\begin{tikzpicture}
+  \node[abox, text width=6.9cm, inner sep=4pt, align=left] {%
+    \footnotesize\textbf{2. Information shocks do not.}\\
+    ShockInfo $\times$ NpD $=+0.0001$ (SE $0.0088$). Equality with the policy coefficient rejected at $p=0.045$.};
+\end{tikzpicture}
+
+\vspace{0.12cm}
+\begin{tikzpicture}
+  \node[pbox, text width=6.9cm, inner sep=4pt, align=left] {%
+    \footnotesize\textbf{3. Long-rate surprises do.}\\
+    10-year surprise beyond the short end $\times$ NpD $=-0.0285^{***}$, on top of the policy shock. \emph{Preliminary.}};
+\end{tikzpicture}
+\end{columns}
+
+\vspace{0.2cm}
+{\footnotesize\color{UBCgrey} Also: the policy effect comes from tightening surprises ($-0.0245^{***}$ vs.\ $-0.0013$ for easing).}
+\end{frame}
+
+%--- Frame: Contribution ---
+\begin{frame}{1. Contribution: What We Learn About Transmission}
+\vspace{-0.05cm}
+\begin{columns}[T]
+\column{0.33\textwidth}
+\makebox[\linewidth][c]{%
+\begin{tikzpicture}
+  \node[tbox, text width=4.2cm, minimum height=3.6cm] {%
+    \textbf{Mechanism}\\[4pt]
+    \footnotesize
+    The duration gradient appears for policy shocks and for long-rate surprises, not for information shocks.\\[4pt]
+    The kind of rate surprise matters, not only its size. The index cannot show this: the two shocks are \emph{defined} by the sign of its reaction.};
+\end{tikzpicture}}
+\column{0.33\textwidth}
+\makebox[\linewidth][c]{%
+\begin{tikzpicture}
+  \node[pbox, text width=4.2cm, minimum height=3.6cm] {%
+    \textbf{Incidence}\\[4pt]
+    \footnotesize
+    A surprise of a given size is not felt evenly across firms.\\[4pt]
+    Firms whose value rests on distant cash flows carry more of the valuation effect, and they do so in tightening episodes.};
+\end{tikzpicture}}
+\column{0.33\textwidth}
+\makebox[\linewidth][c]{%
+\begin{tikzpicture}
+  \node[abox, text width=4.2cm, minimum height=3.6cm] {%
+    \textbf{Measurement}\\[4pt]
+    \footnotesize
+    First net payout duration estimates for euro-area firms.\\[4pt]
+    Level similar to the US, but the cross-section of large euro-area firms is far more compressed: a harder setting in which to find the effect.};
+\end{tikzpicture}}
+\end{columns}
+
+\vspace{0.15cm}
+\makebox[\linewidth][c]{%
+\begin{tikzpicture}
+  \node[gbox, text width=13.6cm, inner sep=5pt] {%
+    \footnotesize\textbf{Implication:} how strongly a given ECB surprise reaches the equity market depends on the duration of the firms in it and on the nature of the surprise. The aggregate, time-varying version of this statement is a motivation here, not an established result.};
+\end{tikzpicture}}
+\end{frame}
+
+%--- Frame: Literature ---
+\begin{frame}{1. Related Literature}
+\centering
+\vspace{-0.1cm}
+{\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}p{3.1cm}p{4.3cm}p{6.3cm}@{}}
+\toprule
+\textbf{Strand} & \textbf{Key papers} & \textbf{This paper adds}\\
+\midrule
+Monetary policy and stock prices
+  & Bernanke \& Kuttner (2005); Nagel \& Xu (2024); Altavilla et al.\ (2019)
+  & Firm-level evidence on which component of an ECB announcement leaves a discount-rate footprint\\
+Information effects
+  & Nakamura \& Steinsson (2018); Jaroci\'nski \& Karadi (2020, 2026); Bauer \& Swanson (2023)
+  & The policy/information split used as a \emph{test}: the cross-section responds to one shock and not the other\\
+Equity duration
+  & Dechow et al.\ (2004); Weber (2018); Gon\c{c}alves (2021)
+  & Net payout duration for euro-area firms, compared with the US estimates\\
+Interest rates and valuations
+  & Gormsen \& Lazarus (2026); Hanson \& Stein (2015)
+  & A cross-sectional test of the pure-discounting prediction, including the long end of the yield curve\\
+Firm heterogeneity in transmission
+  & Ottonello \& Winberry (2020); Jeenas (2023); Ippolito et al.\ (2018)
+  & Cash-flow timing as a dimension separate from leverage, size and beta\\
+\bottomrule
+\end{tabular}}
+\end{frame}
+
+%--- Frame: Offner ---
+\begin{frame}{1. Closest Paper: Offner (2026), ``Equity Duration and Monetary Policy''}
+\centering
+\vspace{-0.25cm}
+{\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}p{2.9cm}p{5.2cm}p{5.6cm}@{}}
+\toprule
+ & \textbf{Offner (2026)} & \textbf{This paper}\\
+\midrule
+Setting & US, FOMC, 1994--2024 & Euro area, ECB, 1999--2025\\
+Firm-level duration & Analyst long-term growth forecasts (I/B/E/S) & Net payout duration: firm-level cash-flow path and firm-specific discount rate\\
+Shocks & One rate surprise; information-cleaned series as robustness & Policy and information shock enter \emph{jointly}, plus the long-end surprise\\
+Central question & Does duration explain heterogeneity across firm characteristics? & Does the duration gradient depend on the \emph{kind} of rate surprise?\\
+Sign of the surprise & Not examined & Effect concentrated in tightening\\
+Aggregate evidence & Dividend strips: market reacts more when duration is high & Suggestive only\\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.1cm}
+\begin{tikzpicture}
+  \node[gbox, text width=13.4cm, inner sep=4pt] {%
+    \footnotesize\textbf{In one sentence:} Offner shows that duration matters for the response to FOMC surprises; this paper asks \emph{which part} of a central bank surprise duration responds to.};
+\end{tikzpicture}
+\end{frame}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  SECTION 2 — FRAMEWORK
+% ─────────────────────────────────────────────────────────────────────────────
+\section{2. Conceptual Framework}
+
+%--- Frame: Gordon ---
+\begin{frame}{2. Framework: Duration as Discount-Rate Sensitivity}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\small
+\textbf{Constant-growth valuation} \mynote{(Gordon 1956)}
+\[
+P=\frac{D}{r-g}
+\quad\Longrightarrow\quad
+\frac{\partial \ln P}{\partial r}=-\frac{1}{r-g}=-\,\mathit{Dur}
+\]
+\vspace{-0.3cm}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item Duration $=$ value-weighted average time until cash flows arrive (here $P/D$)
+  \item Same logic as bond duration
+\end{itemize}
+
+\vspace{0.1cm}
+{\footnotesize
+\begin{tabular}{lcc}
+\toprule
+ & \textbf{Short} & \textbf{Long}\\
+\midrule
+$r-g$ & 5\% & 2.5\%\\
+Duration & 20 years & 40 years\\
+$\Delta P/P$ for $\Delta r=+10$ bp & $-2\%$ & $-4\%$\\
+\bottomrule
+\end{tabular}}
+
+\column{0.45\textwidth}
+\vspace{0.2cm}
+\begin{tikzpicture}
+  \node[abox, text width=6cm, inner sep=7pt] (c) {%
+    \textbf{The condition that matters}\\[3pt]
+    \footnotesize
+    The table holds only if $r$ moves while expected growth $g$ and the risk premium inside $r$ stay put.};
+  \node[rbox, text width=6cm, inner sep=7pt, below=0.35cm of c] {%
+    \footnotesize
+    Most observed rate changes violate this.\\[3pt]
+    Whether an ECB surprise satisfies it is the empirical question of the paper.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+%--- Frame: GL decomposition ---
+\begin{frame}{2. Framework: Not Every Rate Change Is a Discount-Rate Shock}
+\small
+Gormsen \& Lazarus (2026) split the real rate into three components:
+\vspace{-0.2cm}
+\[
+\underbrace{r}_{\text{real rate}}=\underbrace{\rho}_{\text{pure discounting}}+\underbrace{\gamma\,g}_{\text{growth}}-\underbrace{L}_{\text{uncertainty}}
+\qquad\qquad
+\underbrace{ey}_{\text{equity yield}}=r+rp-\lambda\,g
+\]
+
+\centering
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{3.4cm}p{5.0cm}p{5.0cm}@{}}
+\toprule
+\textbf{Rates rise because \ldots} & \textbf{Pass-through to equity yield} & \textbf{Duration $\times$ shock}\\
+\midrule
+\ldots pure discounting $\rho\uparrow$ & One-for-one & \textbf{Negative}: long duration falls more\\
+\ldots expected growth $g\uparrow$ & $(\gamma-\lambda)/\gamma\approx 0$: discount rate and cash flows offset & Close to zero\\
+\ldots uncertainty $L\downarrow$ & Depends on the risk premium & No clear sign\\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.1cm}
+\begin{tikzpicture}
+  \node[gbox, text width=13.4cm, inner sep=4pt] {%
+    \footnotesize\textbf{Their evidence:} equity yields on the total real rate: $R^2\approx 0$; on pure discounting alone: $R^2=0.79$, slope near one. A 100 bp FOMC surprise raises pure discounting by 29 bp and expected growth by 7 bp.};
+\end{tikzpicture}
+\end{frame}
+
+%--- Frame: Mapping to ECB shocks ---
+\begin{frame}{2. Framework: Mapping to ECB Announcements}
+\begin{columns}[T]
+\column{0.5\textwidth}
+{\small Jaroci\'nski \& Karadi (2020) split each announcement by the co-movement of rates and the stock index:}
+
+\vspace{0.25cm}
+\begin{tikzpicture}
+  \node[rbox, text width=6.6cm] {%
+    \textbf{ShockMP} — monetary policy shock\\[3pt]
+    \footnotesize
+    Rates up, stocks \emph{down}.\\
+    Read as mostly \emph{pure discounting}.\\
+    \textit{Prediction:} negative interaction with duration.};
+\end{tikzpicture}
+
+\vspace{0.2cm}
+\begin{tikzpicture}
+  \node[abox, text width=6.6cm] {%
+    \textbf{ShockInfo} — central bank information shock\\[3pt]
+    \footnotesize
+    Rates up, stocks \emph{up}.\\
+    Read as mostly \emph{growth news}.\\
+    \textit{Prediction:} interaction close to zero.};
+\end{tikzpicture}
+
+\column{0.48\textwidth}
+{\small\textbf{Testable predictions}}
+\vspace{0.1cm}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lp{5.6cm}@{}}
+\toprule
+\textbf{P1} & ShockMP $\times$ Duration $<0$\\
+\textbf{P2} & ShockInfo $\times$ Duration closer to zero than ShockMP $\times$ Duration\\
+\textbf{P3} & The market reacts more to ShockMP when its aggregate duration is high\\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.3cm}
+\begin{tikzpicture}
+  \node[gbox, text width=6.3cm, inner sep=6pt] {%
+    \footnotesize
+    The mapping of the two shocks to the rows of the previous table is an \textbf{assumption}, not a result. The next slide states what it buys.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+%--- Frame: can / cannot / assumptions ---
+\begin{frame}{2. Framework: What the Policy--Information Comparison Can Tell Us}
+\begin{columns}[T]
+\column{0.4\textwidth}
+\begin{tikzpicture}
+  \node[tbox, text width=5.3cm, inner sep=6pt, align=left] (can) {%
+    \textbf{It can tell us}\\[3pt]
+    \footnotesize
+    whether the duration gradient belongs to rate moves read as policy, or to \emph{any} ECB rate surprise;\\[2pt]
+    hence whether ``long-duration stocks are simply rate-sensitive'' is a sufficient account.};
+  \node[rbox, text width=5.3cm, inner sep=6pt, align=left, below=0.3cm of can] {%
+    \textbf{It cannot tell us}\\[3pt]
+    \footnotesize
+    how much of the policy effect is risk-free discounting and how much is risk premia;\\[2pt]
+    the size of $\rho$, $g$ and $L$ inside each shock.};
+\end{tikzpicture}
+
+\column{0.58\textwidth}
+{\small\textbf{Assumptions the comparison needs}}
+\vspace{0.1cm}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lp{4.5cm}p{2.7cm}@{}}
+\toprule
+ & \textbf{Assumption} & \textbf{Addressed by}\\
+\midrule
+\textbf{A1} & Shocks are separated by the sign of the \emph{index} reaction; the cross-section is not restricted by this & Event fixed effects\\
+\textbf{A2} & Per unit of surprise, both shocks move long-horizon rates similarly & Long-maturity OIS response \mynote{(to do)}\\
+\textbf{A3} & Long-duration firms are not systematically more exposed to growth news & Controls; discussion\\
+\textbf{A4} & ``No effect'' $=$ tight estimate around zero and rejected equality & Wald test, confidence interval\\
+\bottomrule
+\end{tabular}}
+\end{columns}
+\end{frame}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  SECTION 3 — DATA
+% ─────────────────────────────────────────────────────────────────────────────
+\section{3. Data}
+
+%--- Frame: Euro 500 ---
+\begin{frame}{3. Data: The Euro 500 Universe}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\small
+\textbf{Why a custom index?}
+\vspace{-0.2cm}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item Euro Stoxx 50: only 50 firms
+  \item Stoxx Europe 600: about half of the firms are outside the euro area, not directly exposed to the ECB
+\end{itemize}
+
+\textbf{Construction}
+\vspace{-0.2cm}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item LSEG screener, each quarter-end: listed, primary, euro-denominated common shares, headquartered in the euro area
+  \item Top 500 by market cap at the end of the \emph{previous} quarter: no look-ahead
+  \item Time-varying euro-area membership; stable firm key across identifier changes
+\end{itemize}
+
+\column{0.48\textwidth}
+\vspace{0.1cm}
+{\footnotesize
+\begin{tabular}{lr}
+\toprule
+Sample period & 1999--2025\\
+Unique firms & 1{,}248\\
+Firm-quarter observations & $\approx 56{,}500$\\
+Daily return coverage & 99.4\%\\
+\midrule
+France / Germany & 24.0\% / 21.6\%\\
+Italy / Spain & 10.7\% / 8.6\%\\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.1cm}
+\begin{tikzpicture}
+  \node[gbox, text width=6.2cm, inner sep=6pt] {%
+    \footnotesize
+    \textbf{Financials} are part of the index and the market return, but excluded from the duration sample: bank equity reacts to rates through the interest margin.\\[3pt]
+    \textbf{Fundamentals:} annual LSEG data at fiscal year-end.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+%--- Frame: Shocks ---
+\begin{frame}{3. Data: ECB Monetary Policy Shocks}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\small
+\textbf{Source}
+\vspace{-0.2cm}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item EA-MPD \mynote{(Altavilla et al.\ 2019)}: intraday changes around press release and press conference
+  \item Surprise $=$ first principal component of 1-, 3-, 6-month and 1-year OIS changes, scaled to the 1-year OIS
+  \item Decomposition by Jaroci\'nski \& Karadi (2020), updated series, median rotation: ShockMP $+$ ShockInfo $=$ surprise
+\end{itemize}
+
+\textbf{Matching to firms}
+\vspace{-0.2cm}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item Each announcement is paired with the duration from the firm's last fiscal year-end \emph{before} the announcement
+\end{itemize}
+
+\column{0.46\textwidth}
+\vspace{0.05cm}
+{\footnotesize
+\begin{tabular}{lr}
+\toprule
+ECB announcements & 312\\
+\quad Tightening (ShockMP $>0$) & 165\\
+\quad Easing (ShockMP $<0$) & 147\\
+SD of ShockMP & 3.3 bp\\
+SD of ShockInfo & 2.8 bp\\
+Correlation MP, Info & 0.005\\
+Firm--event obs.\ (two-day return) & 85{,}611\\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.3cm}
+\begin{tikzpicture}
+  \node[gbox, text width=6cm, inner sep=6pt] {%
+    \footnotesize
+    \textbf{Abnormal returns} (market-adjusted):\\
+    $AR_{0}$: announcement day\\
+    $AR_{0,1}$: announcement day plus next day\\[3pt]
+    Shocks are intraday; stock returns are daily.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  SECTION 4 — NET PAYOUT DURATION
+% ─────────────────────────────────────────────────────────────────────────────
+\section{4. Net Payout Duration}
+
+%--- Frame: Concept ---
+\begin{frame}{4. Net Payout Duration: Concept}
+\begin{center}
+\begin{tikzpicture}
+\node[gbox, text width=5.2cm, minimum height=1.5cm] (bond) {
+  \textbf{Bond duration}\\[4pt]
+  \footnotesize Weighted average timing\\of coupon payments};
+\node[tbox, text width=5.2cm, minimum height=1.5cm, right=1.4cm of bond] (eq) {
+  \textbf{Equity duration}\\[4pt]
+  \footnotesize Weighted average timing of net payouts\\(dividends $+$ buybacks $-$ issuance)};
+\draw[arr] (bond.east) -- node[above,font=\footnotesize]{Analogue} (eq.west);
+\node[abox, text width=12.2cm, minimum height=1.1cm,
+      below=0.5cm of bond.south west, anchor=north west] (form) {
+  $\displaystyle D_{j,t}=\sum_{h=1}^{\infty} h\cdot w^{(h)}_{j,t}$
+  \quad where \quad
+  $w^{(h)}_{j,t}=\dfrac{E_t[PO_{j,t+h}]\,e^{-h\,d_{j,t}}}{ME_{j,t}}$
+  \quad and \quad $\sum_h w^{(h)}_{j,t}=1$};
+\node[pbox, text width=5.7cm, minimum height=1.5cm,
+      below=0.45cm of form.south west, anchor=north west] (a) {
+  \textbf{Two firm-specific inputs}\\[3pt]
+  \footnotesize Expected payout path $E_t[PO_{j,t+h}]$\\
+  Discount rate $d_{j,t}$ that prices the firm correctly};
+\node[gbox, text width=5.7cm, minimum height=1.5cm, right=0.4cm of a] (b) {
+  \textbf{Why this measure}\\[3pt]
+  \footnotesize Timing of the cash shareholders actually receive; no common discount rate imposed};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+%--- Frame: Pipeline ---
+\begin{frame}{4. Net Payout Duration: Construction}
+\begin{center}
+\begin{tikzpicture}
+\node[gbox, text width=2.4cm, minimum height=2.7cm] (d) at (0,0)
+  {\textbf{1. State vector}\\[3pt]\footnotesize 12 variables: valuation, growth, profitability, leverage};
+\node[pbox, text width=2.4cm, minimum height=2.7cm, right=0.3cm of d] (v)
+  {\textbf{2. VAR(1)}\\[3pt]\footnotesize Fama--MacBeth, expanding window: only data before $t$};
+\node[tbox, text width=2.4cm, minimum height=2.7cm, right=0.3cm of v] (p)
+  {\textbf{3. Payouts}\\[3pt]\footnotesize Clean surplus:\\$PO=CSE-\Delta BE$\\Jensen correction};
+\node[abox, text width=2.4cm, minimum height=2.7cm, right=0.3cm of p] (r)
+  {\textbf{4. Disc.\ rate}\\[3pt]\footnotesize Solve $\sum PV=ME$ by bisection; 100 years $+$ tail};
+\node[rbox, text width=1.8cm, minimum height=2.7cm, right=0.3cm of r] (dur)
+  {\textbf{5. Duration}\\[3pt]\footnotesize $D_{j,t}$};
+\draw[arr] (d.east) -- (v.west);
+\draw[arr] (v.east) -- (p.west);
+\draw[arr] (p.east) -- (r.west);
+\draw[arr] (r.east) -- (dur.west);
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.1cm}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\footnotesize
+\textbf{Design choices}
+\vspace{-0.2cm}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item Missing buybacks set to zero when dividends are reported (26.6\% of firm-years); results hold on reported buybacks only
+  \item Quality filter: bottom 15\% of annual model fit excluded; terminal-value share $>1$ excluded
+\end{itemize}
+\column{0.48\textwidth}
+\footnotesize
+\centering
+\begin{tabular}{lr}
+\toprule
+Firm-years (non-financial) & 12{,}073\\
+\quad missing state variables & 17.3\%\\
+\quad poor model fit & 12.5\%\\
+Usable firm-years & 8{,}397 (69.6\%)\\
+\bottomrule
+\end{tabular}
+\end{columns}
+\end{frame}
+
+%--- Frame: Estimates ---
+\begin{frame}{4. Net Payout Duration: Estimates}
+\begin{columns}[T]
+\column{0.66\textwidth}
+\centering
+\includegraphics[width=\textwidth]{EQDuration_NetPayout/duration_distribution_and_cumulative_payout_beamer.png}
+
+{\scriptsize\color{UBCgrey} Panel (b): long-duration firms (decile 10) pay out almost nothing over the first five years; short-duration firms return 60\% of market equity within ten years.}
+\column{0.32\textwidth}
+\vspace{0.1cm}
+{\footnotesize
+\begin{tabular}{lr}
+\toprule
+Median & 43.2 years\\
+P10 / P90 & 28.2 / 58.5\\
+Std.\ deviation & 13.3 years\\
+Median discount rate & 13.5\%\\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.25cm}
+{\footnotesize
+\textbf{Rank correlations}\\[2pt]
+\begin{tabular}{lr}
+\toprule
+Book-to-market & $-0.39$\\
+Earnings yield & $-0.26$\\
+Leverage & $-0.18$\\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.15cm}
+{\scriptsize\color{UBCgrey} Long-duration firms: low B/M, low payout today, and lower market beta.}
+\end{columns}
+\end{frame}
+
+%--- Frame: EA vs US ---
+\begin{frame}{4. Net Payout Duration: Euro Area vs.\ United States}
+\centering
+\vspace{-0.15cm}
+\includegraphics[width=0.66\textwidth]{npd_ea_vs_us_beamer.png}
+
+\vspace{-0.05cm}
+\begin{columns}[T]
+\column{0.4\textwidth}
+\centering
+{\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Average 2004--2022} & \textbf{Euro area} & \textbf{US}\\
+\midrule
+Firms per year & 335 & 2{,}123\\
+Median duration (years) & 43.8 & 49.6\\
+Interquartile range (years) & 12.7 & 34.3\\
+SD of log duration & 0.25 & 0.72\\
+\bottomrule
+\end{tabular}}
+\column{0.58\textwidth}
+\footnotesize
+\textbf{Level:} similar; the euro-area median is about 6 years shorter.\\[2pt]
+\textbf{Dispersion:} since 2004 the euro-area cross-section is about one third as wide.\\[2pt]
+\textbf{Candidate reasons:} large caps only vs.\ all CRSP firms; fewer buybacks; explicit horizon of 100 vs.\ 1{,}000 years.\\[2pt]
+{\color{UBCgrey}US: Gon\c{c}alves (2021), updated firm-level file. Preliminary: a like-for-like comparison with the 500 largest US firms needs CRSP market caps.}
+\end{columns}
+\end{frame}
+
+%--- Frame: Aggregate duration ---
+\begin{frame}{4. Net Payout Duration: Aggregate Duration over Time}
+\centering
+\includegraphics[width=0.8\textwidth]{ECBShocks_Index_Regressions/plot_market_duration_timeseries_beamer.png}
+
+\vspace{0.1cm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\footnotesize
+\textbf{Value-weighted NpD of the Euro 500}
+\vspace{-0.2cm}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item Above 65 years around 1999, 42--46 years after 2008
+  \item If firm-level sensitivity scales with duration, the market's exposure to policy surprises is not a constant
+\end{itemize}
+\column{0.5\textwidth}
+\begin{tikzpicture}
+  \node[abox, text width=6.6cm, inner sep=5pt, align=left] {%
+    \footnotesize\textbf{Caveats}\\
+    Early peak coincides with thin coverage (203 firms in 1998) and dot-com valuations.\\
+    The series does \emph{not} rise in the low-rate years: it motivates state dependence, it does not show it.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  SECTION 5 — EMPIRICAL DESIGN
+% ─────────────────────────────────────────────────────────────────────────────
+\section{5. Empirical Design}
+
+\begin{frame}{5. Empirical Design: Firm-Level Event Study}
+\vspace{-14pt}
+{\footnotesize
+\begin{equation*}
+AR_{i,e} = \alpha_e + \underbrace{\beta_1 \cdot \text{ShockMP}_e \times D_{i,e-1}
+         + \beta_2 \cdot \text{ShockInfo}_e \times D_{i,e-1}}_{\text{key interaction terms}}
+         + \sum_k \bigl(\delta_k\,\text{ShockMP}_e+\theta_k\,\text{ShockInfo}_e\bigr)\times X^k_{i,e-1} + \varepsilon_{i,e}
+\end{equation*}
+}
+
+\centering
+{\footnotesize
+\begin{tabular}{clcccc}
+\toprule
+& \textbf{Specification} & \textbf{Beta} & \textbf{Size, leverage} & \textbf{B/M} & \textbf{Event FE}\\
+\midrule
+(1) & Baseline                     & \no  & \no  & \no  & \no\\
+(2) & + Market beta                & \yes & \no  & \no  & \no\\
+(3) & + Size, leverage, B/M        & \yes & \yes & \yes & \no\\
+(4) & + Event fixed effects        & \yes & \yes & \yes & \yes\\
+\bottomrule
+\end{tabular}
+}
+
+\vspace{0.15cm}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{tikzpicture}
+  \node[pbox, text width=7cm, inner sep=4pt] {%
+    \footnotesize
+    \textbf{(4) is the preferred specification.}\\
+    Event FE absorb everything common to all firms on the announcement day: identification from \emph{within-event} differences in duration. All controls enter as interactions with both shocks.};
+\end{tikzpicture}
+
+\column{0.5\textwidth}
+\begin{tikzpicture}
+  \node[gbox, text width=6.5cm, inner sep=4pt] {%
+    \footnotesize
+    \textbf{Standard errors:} clustered by event date.\\[3pt]
+    \textbf{Predetermined:} $D_{i,e-1}$ and $X_{i,e-1}$ from the last fiscal year-end before the event. $D$ standardised within year.\\[3pt]
+    \textbf{Tests:} $\beta_1<0$ (P1), $\beta_1<\beta_2$ (P2).};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  SECTION 6 — RESULTS
+% ─────────────────────────────────────────────────────────────────────────────
+\section{6. Results}
+
+%--- Frame: Main table ---
+\begin{frame}{6. Main Results — Net Payout Duration and ECB Shocks}
+\centering
+\vspace{-12pt}
+{\footnotesize
+\renewcommand{\arraystretch}{0.86}
+\begin{tabular}{lcccc}
+\toprule
+& \textbf{(1)} & \textbf{(2)} & \textbf{(3)} & \textbf{(4)}\\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A: Event-day abnormal return $AR_0$}}\\[1pt]
+ShockMP $\times$ NpD
+  & $-0.0042$ & $-0.0097^{***}$ & $-0.0077^{***}$ & $-0.0083^{***}$\\
+  & $(0.0043)$ & $(0.0035)$ & $(0.0029)$ & $(0.0030)$\\
+ShockInfo $\times$ NpD
+  & $-0.0035$ & $+0.0032$ & $-0.0036$ & $-0.0031$\\
+  & $(0.0048)$ & $(0.0042)$ & $(0.0046)$ & $(0.0047)$\\[2pt]
+\multicolumn{5}{l}{\textit{Panel B: Two-day abnormal return $AR_{0,1}$}}\\[1pt]
+ShockMP $\times$ NpD
+  & $-0.0085$ & $-0.0154^{***}$ & $-0.0170^{***}$ & $-0.0177^{***}$\\
+  & $(0.0056)$ & $(0.0050)$ & $(0.0052)$ & $(0.0053)$\\
+ShockInfo $\times$ NpD
+  & $-0.0017$ & $+0.0055$ & $-0.0005$ & $+0.0001$\\
+  & $(0.0082)$ & $(0.0081)$ & $(0.0088)$ & $(0.0088)$\\[2pt]
+Controls $\times$ shocks & None & Beta & All & All\\
+Event fixed effects & No & No & No & Yes\\
+Observations ($AR_{0,1}$) & 86{,}861 & 85{,}611 & 85{,}611 & 85{,}611\\
+Adjusted $R^2$ ($AR_{0,1}$) & 0.005 & 0.009 & 0.010 & 0.074\\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\mynote{\scriptsize Standard errors in parentheses, clustered by event date (312 events). $^*p{<}0.10$, $^{**}p{<}0.05$, $^{***}p{<}0.01$. NpD standardised within year.}
+}
+\end{frame}
+
+%--- Frame: Coefficient plot ---
+\begin{frame}{6. Main Results — Coefficient Plot}
+\begin{columns}[T]
+\column{0.68\textwidth}
+\includegraphics[width=\textwidth]{ECBShocks_Equities_Regressions/fig_main_npd_beamer.png}
+\column{0.31\textwidth}
+\vspace{0.1cm}
+{\scriptsize\color{UBCgrey}
+Thesis models M1--M6; columns (1)--(4) are M1, M2, M5, M4. Bars: 95\% CI.\\[3pt]}
+{\footnotesize
+\textbf{ShockMP:} negative throughout, significant once beta is controlled.\\[3pt]
+\textbf{Beta:} long-duration firms have lower betas; omitting it biases the coefficient towards zero.\\[3pt]
+\textbf{Timing:} $AR_{0,1}\approx 2\times AR_0$; half of the adjustment arrives on day $+1$.\\[3pt]
+\textbf{ShockInfo:} centred on zero.}
+\end{columns}
+\end{frame}
+
+%--- Frame: Magnitude ---
+\begin{frame}{6. Result 1 — Policy Shocks Sort Firms by Duration}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\includegraphics[width=\textwidth]{ECBShocks_Equities_Regressions/fig_rob_quintile_monotonicity_beamer.png}
+
+{\scriptsize\color{UBCgrey} ShockMP $\times$ NpD-quintile dummies relative to the middle quintile, preferred specification.}
+
+\vspace{0.1cm}
+{\footnotesize
+Longest vs.\ shortest quintile ($AR_{0,1}$): $-0.041^{***}$ ($t=-2.63$).\\
+The gap sits in the two longest quintiles; the pattern is not strictly monotone (quintile 2).}
+\column{0.38\textwidth}
+\vspace{0.05cm}
+{\small\textbf{Economic magnitude} ($AR_{0,1}$)}
+\vspace{0.1cm}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{3.5cm}r@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textit{One-SD tightening surprise (3.3 bp)}}\\
+Market return & $-0.69$ pp\\
+$+1$ SD duration & $-0.06$ pp\\
+Quintile 5 vs.\ 1 & $-0.14$ pp\\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Relative to the market response}}\\
+$+1$ SD duration & 9\%\\
+Quintile 5 vs.\ 1 & 20\%\\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.2cm}
+\begin{tikzpicture}
+  \node[gbox, text width=5.2cm, inner sep=5pt] {%
+    \footnotesize A 10 bp surprise (three SD): $-0.18$ pp per SD of duration.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+%--- Frame: Info ---
+\begin{frame}{6. Result 2 — Information Shocks: No Duration Gradient}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\vspace{0.05cm}
+\centering
+{\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Specification (4)} & $AR_0$ & $AR_{0,1}$\\
+\midrule
+ShockMP $\times$ NpD \;($\beta_1$) & $-0.0083^{***}$ & $-0.0177^{***}$\\
+ShockInfo $\times$ NpD \;($\beta_2$) & $-0.0031$ & $+0.0001$\\
+\midrule
+Difference $\beta_1-\beta_2$ & $-0.0052$ & $-0.0178$\\
+$p$-value: $\beta_1=\beta_2$ & $0.318$ & $0.045$\\
+$p$-value: $\beta_1=\beta_2=0$ & $0.021$ & $0.002$\\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.3cm}
+\begin{tikzpicture}
+  \node[gbox, text width=6.6cm, inner sep=5pt] {%
+    \footnotesize\textbf{Placebo, ten days before the announcement:}\\
+    ShockMP $\times$ NpD $=+0.0006$ (SE $0.0029$)\\
+    ShockInfo $\times$ NpD $=+0.0028$ (SE $0.0036$)};
+\end{tikzpicture}
+
+\column{0.48\textwidth}
+\begin{tikzpicture}
+  \node[abox, text width=6.6cm, inner sep=6pt, align=left] (i) {%
+    \textbf{Interpretation}\\[3pt]
+    \footnotesize
+    Both shocks are surprises in the same short-rate instrument; only one sorts firms by duration. Mere ``rate sensitivity'', or a risk-premium channel common to both shocks, would load on both.};
+  \node[rbox, text width=6.6cm, inner sep=6pt, align=left, below=0.2cm of i] {%
+    \textbf{How strong is this?}\\[3pt]
+    \footnotesize
+    Equality is rejected on the two-day window, not on the event day. The information coefficient is a zero with a wide interval. To be strengthened via A2.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+%--- Frame: Asymmetry ---
+\begin{frame}{6. Result 3 — Tightening vs.\ Easing Surprises}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\includegraphics[width=\textwidth]{ECBShocks_Equities_Regressions/fig_rob_sign_asymmetry_beamer.png}
+\column{0.38\textwidth}
+\vspace{0.1cm}
+\footnotesize
+\textbf{ShockMP $\times$ NpD, specification (4)}\\[3pt]
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & $AR_0$ & $AR_{0,1}$\\
+\midrule
+Tightening (165) & $-0.0069^{**}$ & $-0.0245^{***}$\\
+Easing (147) & $-0.0106^{*}$ & $-0.0013$\\
+$p$: equal & $0.58$ & $0.012$\\
+\bottomrule
+\end{tabular}
+
+\vspace{0.15cm}
+\textbf{Reading}\\[2pt]
+Long-duration firms fall more after hawkish surprises but do not gain more after dovish ones.\\[3pt]
+\textbf{Open:} the symmetric framework does not predict this. Candidates: asymmetric long-rate response; easing through non-standard measures at the lower bound.
+\end{columns}
+\end{frame}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  SECTION 7 — ROBUSTNESS
+% ─────────────────────────────────────────────────────────────────────────────
+\section{7. Robustness}
+
+%--- Frame: Overview ---
+\begin{frame}{7. Robustness — Overview}
+\centering
+\vspace{-0.3cm}
+{\footnotesize
+\renewcommand{\arraystretch}{0.93}
+\begin{tabular}{@{}lccr@{}}
+\toprule
+\textbf{ShockMP $\times$ NpD, specification (4)} & $AR_0$ & $AR_{0,1}$ & $N$\\
+\midrule
+Baseline                              & $-0.0083^{***}$ $(0.0030)$ & $-0.0177^{***}$ $(0.0053)$ & 85{,}611\\
+Two-way clustering (event, firm)      & $-0.0083^{**}$ $(0.0033)$  & $-0.0177^{***}$ $(0.0053)$ & 85{,}611\\
+CAPM-adjusted returns                 & $-0.0111^{**}$ $(0.0056)$  & $-0.0175^{**}$ $(0.0079)$  & 85{,}611\\
+Winsorised returns (1\%/99\%)         & $-0.0074^{**}$ $(0.0029)$  & $-0.0156^{***}$ $(0.0051)$ & 85{,}611\\
+Excluding ten largest $|$ShockMP$|$   & $-0.0102^{**}$ $(0.0049)$  & $-0.0142^{*}$ $(0.0079)$   & 82{,}691\\
+Alternative decomposition (poor man's)& $-0.0066^{**}$ $(0.0027)$  & $-0.0124^{***}$ $(0.0043)$ & 85{,}611\\
+Reported buybacks only                & n/a                        & $-0.0128^{**}$ $(0.0050)$  & 52{,}441\\
+\midrule
+Before September 2008                 & $-0.0136^{***}$ $(0.0046)$ & $-0.0133^{**}$ $(0.0063)$  & 33{,}086\\
+After September 2008                  & $-0.0053$ $(0.0035)$       & $-0.0164^{**}$ $(0.0069)$  & 52{,}525\\
+Before January 2015 (pre-QE)          & $-0.0042$ $(0.0032)$       & $-0.0088^{*}$ $(0.0046)$   & 57{,}487\\
+After January 2015 (post-QE)          & $-0.0110$ $(0.0068)$       & $-0.0270^{**}$ $(0.0121)$  & 28{,}124\\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.2cm}
+{\footnotesize\color{UBCgrey}
+Standard errors in parentheses, clustered by event date unless noted. The two-day coefficient is negative in every row and lies between $-0.009$ and $-0.027$.}
+\end{frame}
+
+%--- Frame: Placebo and sort ---
+\begin{frame}{7. Robustness — Placebo and Portfolio Sort}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\textbf{Pre-announcement placebo}\\[4pt]
+{\footnotesize
+If the result reflected drift unrelated to the announcement, the interaction should appear before the event.\\[4pt]
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & ShockMP $\times$ NpD & $t$\\
+\midrule
+$AR_{-10}$ & $+0.0006$ & $0.22$\\
+$AR_{-1}$  & $+0.0073^{**}$ & $2.24$\\
+\bottomrule
+\end{tabular}\\[5pt]
+Ten days before: nothing. The day before: weakly significant with the \emph{opposite} sign, so no leakage in the direction of the main result.\\}
+
+\column{0.56\textwidth}
+\textbf{Top vs.\ bottom duration quintile}\\[2pt]
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_portfolio_q20q80_beamer.png}\\
+{\footnotesize
+Long--short indicator instead of continuous duration, specification (4):\\
+$AR_0$: $-0.0141^{**}$ ($t=-2.34$) \quad $AR_{0,1}$: $-0.0292^{***}$ ($t=-2.58$)\\
+No linearity assumption; ShockInfo again insignificant.}
+\end{columns}
+\end{frame}
+
+%--- Frame: Subsamples ---
+\begin{frame}{7. Robustness — Time Subsamples}
+\begin{columns}[T]
+\column{0.62\textwidth}
+\centering
+\includegraphics[width=\textwidth]{ECBShocks_Equities_Regressions/fig_rob_time_subsamples_beamer.png}
+\column{0.36\textwidth}
+\vspace{0.2cm}
+\footnotesize
+\textbf{Present before and after the crisis}\\[3pt]
+$AR_{0,1}$ is significant before and after September 2008: the channel is not a post-crisis phenomenon.\\[6pt]
+\textbf{Event day vs.\ two days}\\[3pt]
+$AR_0$ loses significance after 2008; the two-day effect persists. Adjustment has become slower, not weaker.\\[6pt]
+\textbf{Largest after 2015}\\[3pt]
+$-0.0270^{**}$: includes the 2022--23 tightening cycle.
+\end{columns}
+\end{frame}
+
+%--- Frame: E/P ---
+\begin{frame}{7. Alternative Proxy — Earnings Yield}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\small
+\textbf{What E/P captures}
+\vspace{-0.2cm}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item Constant-growth model: $E/P=(r-g)/\text{payout ratio}$, so a low earnings yield means long duration
+  \item Observable, model-free, no terminal value
+  \item But it mixes cash-flow timing with the payout ratio, risk premia and transitory earnings
+\end{itemize}
+
+\vspace{0.1cm}
+\begin{tikzpicture}
+  \node[gbox, text width=6.4cm, inner sep=5pt] {%
+    \footnotesize The only alternative kept in the paper. Analyst-based duration, shareholder yield and book-to-market are dropped from the main text.};
+\end{tikzpicture}
+
+\column{0.5\textwidth}
+\vspace{0.05cm}
+\centering
+{\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Specification (4)} & $AR_0$ & $AR_{0,1}$\\
+\midrule
+ShockMP $\times$ $(-E/P)$ & $-0.0067^{**}$ & $-0.0061$\\
+ & $(0.0031)$ & $(0.0046)$\\
+ShockInfo $\times$ $(-E/P)$ & $+0.0030$ & $-0.0033$\\
+ & $(0.0040)$ & $(0.0063)$\\
+Observations & 114{,}377 & 113{,}589\\
+\midrule
+\textit{For comparison: NpD} & $-0.0083^{***}$ & $-0.0177^{***}$\\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.2cm}
+\raggedright
+{\footnotesize
+Same sign as NpD, less precise (correlation with NpD: $-0.26$).\\[3pt]
+A cruder measure points the same way; the firm-specific payout path and discount rate in NpD add precision.}
+\end{columns}
+\end{frame}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  SECTION 8 — AGGREGATE
+% ─────────────────────────────────────────────────────────────────────────────
+\section{8. Aggregate Evidence}
+
+%--- Frame: Index baseline ---
+\begin{frame}{8. Index Level — Design and Baseline}
+\vspace{-8pt}
+{\small
+\begin{equation*}
+R_{e} = \alpha + \gamma_1\,\text{ShockMP}_e + \gamma_2\,\text{ShockMP}_e\times\overline{D}_{y(e)-1}
+      + \gamma_3\,\text{ShockInfo}_e + \gamma_4\,\text{ShockInfo}_e\times\overline{D}_{y(e)-1} + u_e
+\end{equation*}}
+\vspace{-12pt}
+\begin{columns}[T]
+\column{0.6\textwidth}
+\centering
+{\footnotesize
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Two-day return $R_{0,1}$} & (1) & (2)\\
+\midrule
+ShockMP & $-0.208^{***}$ & $-0.190^{***}$\\
+ & $(0.051)$ & $(0.045)$\\
+ShockMP $\times$ $\overline{NpD}$ & $-0.034$ & $-0.037$\\
+ & $(0.036)$ & $(0.035)$\\
+ShockInfo & $+0.255^{***}$ & $+0.255^{***}$\\
+ & $(0.044)$ & $(0.045)$\\
+ShockInfo $\times$ $\overline{NpD}$ & $+0.009$ & $+0.008$\\
+ & $(0.031)$ & $(0.031)$\\
+\midrule
+Year fixed effects & No & Yes\\
+Events \,/\, $R^2$ & 309 \,/\, 0.23 & 309 \,/\, 0.29\\
+\bottomrule
+\end{tabular}}
+\column{0.38\textwidth}
+\footnotesize
+\textbf{Reading}\\[3pt]
+Level effects are large with the expected signs: the index falls after policy shocks and rises after information shocks.\\[4pt]
+The duration interaction has the predicted sign but is not significant.\\[6pt]
+\begin{tikzpicture}
+  \node[abox, text width=5cm, inner sep=5pt] {%
+    \footnotesize $\overline{NpD}$ is annual: about 27 distinct values of a slowly moving series. Low power by construction.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+%--- Frame: Regimes ---
+\begin{frame}{8. Index Level — High- vs.\ Low-Duration Years}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\centering
+\includegraphics[width=0.86\textwidth]{ECBShocks_Index_Regressions/plot_threshold_robustness_beamer.png}
+\includegraphics[width=0.86\textwidth]{ECBShocks_Index_Regressions/subperiod_regime_delta_beamer.png}
+\column{0.48\textwidth}
+\footnotesize
+\vspace{-0.2cm}\textbf{ShockMP coefficient, high minus low duration}\\[2pt]
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Threshold & $\Delta\gamma_1$ & $t$\\
+\midrule
+Median & $-0.083$ & $-0.91$\\
+P33 / P67 & $-0.117$ & $-1.07$\\
+P25 / P75 & $-0.242^{***}$ & $-2.83$\\
+\bottomrule
+\end{tabular}
+
+\vspace{0.1cm}
+\textbf{By subperiod}\\[3pt]
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Before & After\\
+\midrule
+September 2008 & $-0.057$ & $-0.350^{***}$\\
+January 2014 & $-0.123$ & $-0.232^{**}$\\
+March 2020 & $-0.076$ & $-0.277^{**}$\\
+\bottomrule
+\end{tabular}
+
+\vspace{0.1cm}
+\begin{tikzpicture}
+  \node[gbox, text width=6.4cm, inner sep=4pt] {%
+    \footnotesize Consistent with P3 in sign. A consistency check on the firm-level result, not a test of state dependence.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  SECTION 9 — CONCLUSION
+% ─────────────────────────────────────────────────────────────────────────────
+\section{9. Conclusion}
+
+\begin{frame}{Summary of Findings}
+\begin{columns}[T]
+\column{0.5\textwidth}
+
+\textbf{Main finding}\\[4pt]
+{\footnotesize
+Net payout duration predicts the cross-section of stock returns around ECB announcements. Long-duration firms fall more after contractionary policy surprises: $-0.0177^{***}$ per SD of duration over two days, about 9\% of the market's response.\\[4pt]
+Robust to controls, clustering, placebo, portfolio sorts, CAPM-adjusted returns and subsamples.\\}
+
+\vspace{0.3cm}
+\textbf{Policy vs.\ information}\\[4pt]
+{\footnotesize
+Information shocks of the same size in the same rate leave the duration cross-section unchanged. The gradient is tied to what the announcement conveys, not to the rate move as such.\\}
+
+\column{0.5\textwidth}
+
+\textbf{Asymmetry}\\[4pt]
+{\footnotesize
+The effect is concentrated in tightening surprises ($-0.0245^{***}$) and absent for easing surprises ($-0.0013$).\\}
+
+\vspace{0.3cm}
+\textbf{Measurement}\\[4pt]
+{\footnotesize
+Euro-area net payout duration has a similar level to the US but a much narrower cross-section among large firms.\\}
+
+\vspace{0.3cm}
+\textbf{Aggregate}\\[4pt]
+{\footnotesize
+The index reacts more to policy shocks in high-duration years, but only at wide regime thresholds and after 2008. Suggestive, not conclusive.\\}
+
+\end{columns}
+\end{frame}
+
+\begin{frame}{Limitations and Next Steps}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\textbf{Limitations}\\[4pt]
+{\footnotesize
+\textbf{Daily returns.} Shocks are measured intraday, stock returns daily. Noise attenuates the estimates.\\[5pt]
+\textbf{Large caps.} Duration dispersion is narrow after 2004, which limits power.\\[5pt]
+\textbf{Equity vs.\ debt channel.} Net payouts reflect earnings, payout policy and debt service. Leverage controls address this only partly.\\[5pt]
+\textbf{Shock identification.} Results are conditional on the Jaroci\'nski--Karadi sign restrictions; surprises are partly predictable \mynote{(Bauer \& Swanson 2023)}.\\}
+
+\column{0.5\textwidth}
+\textbf{Next steps}\\[4pt]
+{\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{0.2cm}p{6.5cm}@{}}
+1 & Long-maturity OIS response to ShockMP and ShockInfo (assumption A2)\\
+2 & Confidence interval and equality test for the information coefficient in the main table\\
+3 & Like-for-like comparison with the 500 largest US firms\\
+4 & Influence check for the asymmetry (2022--23 meetings)\\
+5 & Aggregate duration on a coverage-consistent sample\\
+6 & Intraday stock returns: check data access and coverage; if costly, leave for a revision\\
+\end{tabular}}
+
+\vspace{0.05cm}
+{\scriptsize\color{UBCgrey} On 6: half of the effect arrives on day $+1$, and the closest paper also uses daily returns.}
+\end{columns}
+\end{frame}
+
+% ─────────────────────────────────────────────────────────────────────────────
+%  APPENDIX
+% ─────────────────────────────────────────────────────────────────────────────
+\appendix
+\section{Appendix}
+
+\begin{frame}{A. Euro 500 vs.\ Commercial Benchmarks}
+\centering
+\includegraphics[width=0.95\textwidth]{Euro500_IndexReturns/euro500_cum_growth_beamer.png}
+
+{\footnotesize\color{UBCgrey} Cumulative gross returns, 1 January 1999 $=1$. The Euro 500 tracks the Stoxx Europe 600 and MSCI Europe closely.}
+\end{frame}
+
+\begin{frame}{A. Duration Coverage by Quality Flag}
+\begin{columns}[T]
+\column{0.62\textwidth}
+\includegraphics[width=\textwidth]{EQDuration_NetPayout/coverage_duration_usable_flag_shares_stacked_beamer.png}
+\column{0.36\textwidth}
+\vspace{0.3cm}
+\footnotesize
+\textbf{Quality filter}\\[3pt]
+Each year the bottom 15\% of the model-fit distribution is excluded.\\[5pt]
+\textbf{Why relative?}\\[3pt]
+Model fit is mechanically linked to ME/BE and falls in downturns. An absolute threshold would be procyclical.\\[5pt]
+Results are stable for cutoffs between 10\% and 25\%.
+\end{columns}
+\end{frame}
+
+\begin{frame}{A. Implied Discount Rates and Duration Deciles}
+\centering
+\includegraphics[width=0.7\textwidth]{EQDuration_NetPayout/discount_rate_distribution_by_year_beamer.png}
+\includegraphics[width=0.7\textwidth]{EQDuration_NetPayout/duration_decile_medians_over_time_beamer.png}
+\end{frame}
+
+\begin{frame}{A. Robustness — CAPM-Adjusted Returns and Influential Events}
+\centering
+\includegraphics[width=0.55\textwidth]{ECBShocks_Equities_Regressions/fig_rob_capm_ar_beamer.png}
+\includegraphics[width=0.55\textwidth]{ECBShocks_Equities_Regressions/fig_rob_excl_influential_beamer.png}
+\end{frame}
+
+\begin{frame}{A. Robustness — Alternative Shock Decomposition and Winsorised Returns}
+\centering
+\includegraphics[width=0.55\textwidth]{ECBShocks_Equities_Regressions/fig_rob_pm_decomp_beamer.png}
+\includegraphics[width=0.55\textwidth]{ECBShocks_Equities_Regressions/fig_rob_winsorized_beamer.png}
+\end{frame}
+
+\end{document}

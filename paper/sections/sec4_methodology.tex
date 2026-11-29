@@ -1,0 +1,205 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 4. METHODOLOGY %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Methodology}
+\label{sec:methodology}
+
+This section constructs the equity duration measures and the regression frameworks that link them to ECB monetary policy shocks. Section~\ref{sec:meth_npd} develops net payout duration (NpD), the primary measure. Section~\ref{sec:meth_robustness} presents alternative duration proxies. Sections~\ref{sec:meth_eventstudy} and~\ref{sec:meth_index} describe the firm-level event study and the complementary index-level regressions.
+
+
+% ════════════════════════════════════════════════════════════════════
+\subsection{Net Payout Duration (NpD)}
+\label{sec:meth_npd}
+
+Following \citet{gonccalves2021short}, I define equity duration as the present-value-weighted average maturity of expected future cash flows to shareholders, analogously to bond duration. The cash flows are expected net payouts (dividends plus share repurchases less issuances) discounted at a firm-specific rate that equates the model-implied present value to observed market equity. A firm whose value is concentrated in near-term payouts receives a short duration; a firm whose value depends on distant cash flows receives a long duration. Long-duration equities are more exposed to discount-rate changes and should therefore react more strongly to ECB interest rate surprises.
+
+
+% ── 4.1.1  Definition ─────────────────────────────────────────────
+\paragraph{Definition and net payout measurement.}
+Duration is defined as
+\begin{equation}
+\label{eq:dur_def}
+D_{j,t} = \sum_{h=1}^{\infty} w_{j,t}^{(h)} \cdot h,
+\end{equation}
+where $w_{j,t}^{(h)} = \mathrm{E}_t[PO_{j,t+h}] \cdot e^{-h \cdot d_{j,t}} / ME_{j,t}$ is the fraction of firm~$j$'s market equity $ME_{j,t}$ attributable to expected net payout $h$~years ahead, and $d_{j,t}$ is the firm-specific discount rate satisfying $ME_{j,t} = \sum_{h=1}^{\infty} \mathrm{E}_t[PO_{j,t+h}] \cdot e^{-h \cdot d_{j,t}}$. The weights sum to unity by construction. The challenge lies in estimating the expected payout sequence and solving for the implied discount rate.
+
+Net payout equals cash dividends plus net share repurchases \citep{gonccalves2021short}. The LSEG buyback field is derived from the cash-flow-statement line item for net repurchases of common stock:\footnote{Specifically \texttt{TR.F.ComStockBuybackNet}. The Refinitiv/Worldscope convention is to populate the field only when the underlying cash-flow item is reported, so a missing value reflects either the absence of repurchase activity or a gap in cash-flow coverage.} Following \citet{boudoukh2007importance}, I set buybacks to zero when dividends are reported but buybacks are missing; this rule applies to $26.6\%$ of firm-years, concentrated in the early sample where LSEG buyback coverage for European firms is thinnest (around $55\%$ of firms in $2003$, rising to roughly two thirds from $2010$ onward). Firm-years with both items missing receive a missing net payout and propagate to a missing duration.
+
+To test the imputation assumption, I re-estimate duration on the subsample of firm-years with explicitly reported buybacks ($5{,}900$ usable observations, $48.9\%$ of the baseline). The resulting ranking has a Spearman correlation of $0.853$ with the baseline over the $4{,}956$ overlapping observations, confirming that the zero-imputation preserves the cross-sectional ordering. The strict variant is carried through Section~\ref{sec:res_npd} as an imputation-robustness check. A second variant restricted to dividends only (ignoring buybacks entirely) has a substantially lower Spearman correlation of $0.509$ with the baseline, consistent with buybacks carrying real information about cash-flow timing rather than merely rescaling the payout stream.
+
+
+% ── 4.1.2  State variables and VAR(1) ────────────────────────────
+\paragraph{State vector and VAR dynamics.}
+Expected payouts are generated from a firm-level VAR(1) following \citet{gonccalves2021short}. The state vector $\mathbf{s}_{j,t}$ contains twelve variables in four groups: valuation ($bm, py, sy$), growth ($beg, ag, sg$), profitability ($csprof, roe, gp$), and capital structure ($lev, blev, cash$); defined formally in Appendix~\ref{app:state_vars}. The dynamics are
+\begin{equation}
+\label{eq:var}
+\mathbf{s}_{j,t} = \mathbf{c} + \boldsymbol{\Phi}\, \mathbf{s}_{j,t-1} + \mathbf{u}_{j,t}, \qquad \mathbf{u}_{j,t} \overset{iid}{\sim} (\mathbf{0}, \boldsymbol{\Sigma}).
+\end{equation}
+$\boldsymbol{\Phi}$ is estimated by Fama--MacBeth on annual cross-sections \citep{fama1973risk}, the intercept $\mathbf{c}$ is calibrated so that the implied steady state matches the time-series average of annual cross-sectional medians \citep{gonccalves2021short}, and $\boldsymbol{\Sigma}$ is the firm-demeaned residual covariance pooled across training years. Estimation uses an expanding window: parameters applied to firm-year $t$ use only data with year $< t$. Cross-sectional outliers are handled by winsorising each state variable at the 1st and 99th percentiles within each annual cross-section. Full estimation details, numerical safeguards (Tikhonov regularisation of the steady-state solve, BLAS-thread lock for reproducibility), and stability diagnostics are reported in Appendix~\ref{app:var_estimation}.
+
+
+% ── 4.1.4  Payout forecasts and Jensen corrections ───────────────
+\paragraph{Payout forecasts and Jensen corrections.}
+Expected net payouts relative to book equity follow from the clean-surplus identity $PO_{j,t+h} = CSE_{j,t+h} - \Delta BE_{j,t+h}$. Substituting the log state variables $csprof = \log(1 + CSE/BE_{lag})$ and $beg = \log(BE/BE_{lag})$ and rearranging gives $PO_{j,t+h}/BE_{j,t} = (e^{csprof_{t+h} - beg_{t+h}} - 1) \cdot BE_{j,t+h}/BE_{j,t}$, so under joint log-normality of the VAR forecasts:
+\begin{equation}
+\label{eq:payout_forecast}
+\frac{\mathrm{E}_t[PO_{j,t+h}]}{BE_{j,t}}
+= \Bigl[\exp\bigl((\mathbf{e}_{csprof} - \mathbf{e}_{beg})'\, \boldsymbol{\Phi}^h\, \mathbf{s}_{j,t} + v_1(h)\bigr) - 1\Bigr]
+\cdot \exp\Bigl(\mathbf{e}_{beg}'\, \textstyle\sum_{\tau=1}^{h} \boldsymbol{\Phi}^\tau\, \mathbf{s}_{j,t} + h \cdot v_2(h)\Bigr),
+\end{equation}
+where $\mathbf{e}_{csprof}$ and $\mathbf{e}_{beg}$ are selector vectors. The Jensen-inequality corrections $v_1(h), v_2(h)$ arise because the payout is a multiplicative function of exponentials of normally distributed VAR forecasts, so the conditional mean of the payout exceeds the function evaluated at conditional means by log-normal variance terms; they are computed recursively from~$\boldsymbol{\Sigma}$ following the Internet Appendix of \citet{gonccalves2021short}.\footnote{A shrinkage factor $\theta \approx 0.794$ (with $\theta^{10} = 0.1$) is applied to the slope matrix when computing the correction variance terms, for numerical stability at long horizons; state-vector forecasts use the unshrunk $\boldsymbol{\Phi}$. Without Jensen corrections, expected payouts would be understated for firms with volatile state variables, biasing duration upward. The $\theta$-shrinkage dampens the correction at long horizons, leaving a small residual upward bias that is approximately uniform across firms and does not affect cross-sectional ranking.}
+
+
+% ── 4.1.5  Discount rate and geometric tail ──────────────────────
+\paragraph{Discount rate and geometric tail.}
+The firm-specific discount rate $d_{j,t}$ equates the model-implied present value of all future net payouts to the observed market-to-book ratio. I adopt the explicit-horizon-plus-geometric-tail architecture of \citet{gonccalves2021short}, using an explicit horizon of $H=100$ years; the choice of $H$ and the bisection implementation are discussed in Appendix~\ref{app:horizon_choice}.
+\begin{equation}
+\label{eq:valuation_split}
+\frac{ME_{j,t}}{BE_{j,t}}
+= \underbrace{\sum_{h=1}^{100} \frac{\mathrm{E}_t[PO_{j,t+h}]}{BE_{j,t}} \cdot e^{-d_{j,t} \cdot h}}_{\text{explicit horizon}}
++ \underbrace{\frac{\text{first tail cash flow} \cdot e^{-d_{j,t} \cdot 101}}{1 - e^{\bar{g} + \bar{v}_2 - d_{j,t}}}}_{\text{geometric tail}},
+\end{equation}
+where $\bar{g}$ is the steady-state book-equity growth rate implied by the VAR and $\bar{v}_2$ is the limiting Jensen correction; convergence of the geometric series requires $d_{j,t} > \bar{g} + \bar{v}_2$. I solve equation~\eqref{eq:valuation_split} via bisection (Appendix~\ref{app:horizon_choice}). Duration is then
+\begin{equation}
+\label{eq:duration_formula}
+D_{j,t} = \frac{\sum_{h=1}^{100} h \cdot PV(PO_{j,t+h}) + 101 \cdot PV(\text{Tail})}{ME_{j,t}},
+\end{equation}
+treating the tail as a lump-sum at horizon~$101$, a finite-horizon regularisation that preserves cross-sectional ranking while bounding the contribution of marginal-discount-rate firms (Appendix~\ref{app:horizon_choice}). The resulting discount rate distribution is plausible (median $13.5\%$, 5th/95th percentiles $11.4\%/16.3\%$), and across the $9{,}984$ firm-years with non-missing duration the median is $44.4$ years (mean $45.2$, 5th/95th percentiles $24.9/75.8$, with the upper tail winsorised at the 99th-percentile cap of $85.3$ years). The subset of $8{,}397$ usable firm-years retained after the quality filters described below has a moderately tighter distribution (median $43.2$, mean $43.1$, 5th/95th percentiles $23.5/66.9$); the pv-fit and terminal-value filters remove extreme outliers without shifting the central tendency.
+
+
+% ── 4.1.6  Quality filters ───────────────────────────────────────
+\paragraph{Quality filters.}
+The diagnostic $pv\_check = \sum PV / (ME/BE)$ measures how well the model-implied present value matches the observed market-to-book ratio at the solved discount rate (unity indicates an exact fit). Observations far below unity are economically implausible: the model-implied present value materially undershoots the firm's market valuation, indicating that the VAR forecast does not capture the cash-flow trajectory the market is pricing, and the resulting discount rate and duration become numerical artifacts rather than economically meaningful summaries of payout timing. This concern is sharper here than under \citet{gonccalves2021short}'s longer horizon ($H = 1{,}000$), since the truncation at $H = 100$ places more weight on the geometric tail and amplifies duration's sensitivity to explicit-horizon misfit. I therefore exclude firm-year observations in the bottom $15\%$ of the annual $pv\_check$ distribution. The relative threshold is an original design choice not taken from \citet{gonccalves2021short}\footnote{Since $pv\_check$ is mechanically linked to $ME/BE$, an absolute threshold would disproportionately exclude observations in market downturns, when $ME/BE$ falls for most firms. A relative threshold removes the same fraction of the poorest-fitting firms each year, independent of the aggregate valuation level. A sensitivity analysis across cutoffs at the 10th, 15th, 20th, and 25th percentiles shows that the cross-sectional standard deviation of $\log D$ varies by less than $0.009$, so the core distributional properties are stable.}: since the ratio shifts mechanically with the aggregate valuation cycle, an absolute threshold would be procyclical. Two further flags identify unreliable observations. The terminal-value share $TV = PV(\text{Tail})/\sum PV$ flags observations with $TV > 1$ (negative explicit-horizon present values, economically implausible), affecting $1.4\%$ of firm-years. Observations where the solver converges at the lower bound $d_{j,t} = \bar{g} + \bar{v}_2 + \varepsilon$ are flagged as discount-rate-constrained; this flag is never triggered in the Euro~500. After all filters, $8{,}397$ of $12{,}073$ firm-year observations ($69.6\%$) are usable; the primary attrition is missing state variables ($17.3\%$), followed by the $pv\_check$ filter ($12.5\%$) and the $TV$ flag ($1.4\%$). Figure~\ref{fig:coverage_flags} shows the composition over time.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{EQDuration_NetPayout/coverage_duration_usable_flag_shares_stacked}
+\caption{\textsc{Duration Coverage by Quality Flag}}
+\label{fig:coverage_flags}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Stacked shares of usable observations (green), observations excluded due to incomplete payout data (orange), poor valuation fit (red), suspect terminal-value share (purple), and missing duration (grey), by year.
+\end{minipage}
+\end{figure}
+
+
+% ── 4.1.8  Cross-sectional properties ────────────────────────────
+\paragraph{Cross-sectional properties.}
+The measure exhibits the expected correlations: short-duration firms tend to have high book-to-market, high payout yields, and low growth; long-duration firms are growth firms with low payout yields and low book-to-market. Panel~(a) of Figure~\ref{fig:dur_properties} shows the cross-sectional distribution. The Euro~500 usable-sample median of $43.2$ years is moderately above the $38.9$ years reported by \citet{gonccalves2021short} for the full US CRSP cross-section. Two compositional factors push in this direction. First, the Euro~500 is a large-cap universe and omits the short-duration small-cap firms that populate the lower quartile of US duration. Second, historically lower European buyback activity (and net payout yields more generally) mechanically lengthens duration: a firm that returns less cash in the near term necessarily has more of its value located in distant cash flows. Both effects align, and the roughly 4-year difference in the median is quantitatively what one would expect.
+
+To validate that the measure captures genuine payout timing, Panel~(b) of Figure~\ref{fig:dur_properties} reports the cumulative fraction of market equity paid out by firms in each duration decile over the subsequent ten years, replicating \citet[Figure~1]{gonccalves2021short}. Over a ten-year horizon, firms in the shortest-duration decile return $62.0\%$ of their initial market equity to shareholders, compared with $35.8\%$ for the longest-duration decile, confirming that the ranking captures cash-flow timing as intended.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{EQDuration_NetPayout/duration_distribution_and_cumulative_payout}
+\caption{\textsc{Cross-Sectional Properties of Net Payout Duration}}
+\label{fig:dur_properties}
+\vspace{4pt}
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Notes.} Panel~(a): cross-sectional distribution of $D_{j,t}$ for all usable firm-year observations. Panel~(b): cumulative fraction of initial market equity paid out over the ten years after measurement, by duration decile.
+\end{minipage}
+\end{figure}
+
+A notable feature is the structural decline in cross-sectional dispersion after $2004$, driven primarily by the post-2004 compression of the implied discount rate distribution rather than a change in valuation heterogeneity; Appendix~\ref{app:sigma_duration} documents the time series and its decomposition into valuation and discount-rate components.
+
+
+% ════════════════════════════════════════════════════════════════════
+\subsection{Robustness Duration Proxies}
+\label{sec:meth_robustness}
+
+I supplement NpD with a forecast-based proxy (FcstD) and four model-free alternatives, each capturing a different facet of the duration concept. All are winsorised at the 1st and 99th percentiles within each annual cross-section before entering regressions.
+
+
+% ── 4.2.1  Forecast Duration (FcstD) ────────────────────────────
+\paragraph{Forecast Duration (FcstD).}
+FcstD captures the timing of projected earnings-based dividends rather than actual payouts. The construction follows the three-stage earnings model of \citet{gebhardt2001toward}, using I/B/E/S consensus EPS forecasts.\footnote{In the explicit horizon (years $t{+}1$ to $t{+}3$), expected earnings are taken from the consensus median at FY1--FY3. If FY3 is missing but FY2 and long-term growth (LTG) are available, $E_{t+3} = E_{t+2}(1 + LTG)$, following \citet{schroder2016new}; firm-years with negative FY2 or FY3 forecasts are excluded. In the transition zone (years $t{+}4$ to $t{+}30$), ROE reverts linearly from the last analyst-implied ROE toward the trailing five-year median industry ROE (TRBC sector) over a 30-year reversion length, so that a modest amount of firm-specific ROE heterogeneity survives at the horizon end and keeps the cross-sectional dispersion of the resulting WAM alive. The payout ratio $p_{t+h}$ fades linearly over a ten-year horizon from the current observed dividend-to-earnings ratio to a long-run level of $50\%$ \citep{claus2001equity}, and book equity compounds via additive clean surplus $BE_{t+h} = BE_{t+h-1} + E_{t+h}(1-p_{t+h})$.} Projected dividends $CF_{t+h} = ROE_{t+h} \cdot BE_{t+h-1} \cdot p_{t+h}$ are discounted at a common rate $r=0.12$ \citep{dechow2004implied};\footnote{A common discount rate ensures cross-sectional variation reflects differences in earnings timing rather than discount-rate levels, appropriate for an event-study framework where ECB shocks are common discount-rate changes.} duration is the Macaulay-style weighted-average maturity (WAM) of the explicit-horizon dividend forecasts,
+\begin{equation}
+\label{eq:dur_fcstd}
+D_{j,t}^{\text{FcstD}} = \frac{\sum_{h=1}^{30} h \cdot CF_{t+h}/(1+r)^h}{\sum_{h=1}^{30} CF_{t+h}/(1+r)^h},
+\end{equation}
+with financials excluded because the residual-income framework is not applicable to banks and insurers.\footnote{An earlier specification appended a residual terminal value $TV_{j,t} = \max(ME_{j,t} - \sum PV(CF_{j,t+h}), 0)$ at horizon $h=30$ and divided by $ME_{j,t}$, mirroring the $H+\text{tail}$ architecture of NpD. In that specification the residual $TV$ accounted for more than half the model PV at the median (mean $TV/ME \approx 53\%$), so cross-sectional variation in FcstD was dominated by the gap between analyst projections and market equity rather than by the timing of the projected cash flows themselves, mechanically loading the measure on growth-versus-value pricing (Spearman $\rho = -0.80$ with $E/P$). The Macaulay form in Equation~\eqref{eq:dur_fcstd} is invariant to that residual gap and isolates the cash-flow-timing dimension that FcstD is designed to capture.}
+
+The Macaulay form is a weighted-average maturity by construction, so no formula-validity filter is required. I retain a data-quality screen that excludes firm-years with $\sum PV(CF) > ME_{j,t}$, where analyst forecasts discounted at $r = 0.12$ already exceed observed market equity. Such cases reflect either transiently optimistic projections or strong analyst-market disagreement and are unlikely to represent the market's expectations at the event-window frequency. The filter binds for $976$ of $9{,}387$ firm-years that pass the analyst-coverage screens ($10.4\%$), with concentration in valuation-stress periods ($25\%$ of the sample drops in $2008$, $21\%$ in $2002$, and $20\%$ in $2000$ against below $5\%$ in calmer years), consistent with the failure mode being a transient mismatch between depressed market equity and slow-to-revise analyst projections rather than a systematic mis-specification.
+
+After requiring at least three covering analysts, non-missing FY1 EPS, and the quality filter above, the FcstD sample comprises $8{,}409$ firm-years across roughly $700$ firms over $1998$--$2024$. The measure is bounded by construction in $[1, 30]$ years and concentrates in a narrow band: mean $12.6$ years, median $12.7$, sample standard deviation $1.7$, with $5$th and $95$th percentiles at $9.5$ and $15.4$. Cross-sectional variation is driven by the projected ROE and payout-fade paths rather than by valuation level. The Macaulay form makes FcstD structurally distinct from NpD: under a common discount rate and ROE that reverts toward the industry mean, the explicit-horizon WAM concentrates the cross-section in a narrow range, and the resulting ranking overlaps only weakly with NpD (Spearman $\rho \approx 0.02$).\footnote{This near-orthogonality is informative rather than a failure: the two measures capture different facets of cash-flow timing, with NpD reflecting firm-specific VAR-implied payout dynamics under a firm-specific discount rate and FcstD reflecting analyst-implied earnings paths discounted at a common rate. The TV-inclusive specification of FcstD imposed a higher correlation with NpD (Spearman $\rho \approx 0.29$) by construction, but only because the residual-TV term loaded both measures on the same valuation level. Removing $TV$ isolates the pure cash-flow-timing dimension, which, in this large-cap sample, has limited cross-sectional power.} Compared with the $TV$-inclusive form, the new specification is also less mechanically tied to $B/M$ ($\rho = -0.30$ versus $\rho = -0.38$ before); decile diagnostics and the full correlation table are reported in Appendix~\ref{app:fcstd_details}.
+
+
+% ── 4.2.2  Model-free proxies ────────────────────────────────────
+\paragraph{Model-free proxies.}
+Three additional proxies bracket the duration concept without model inputs. \emph{Earnings-to-price} $E/P = \text{NI}/ME$ is inversely proportional to duration in the Gordon model \citep{dechow2004implied} and avoids the terminal-value dominance that limits model-based measures; loss firms are retained. \emph{Gross shareholder yield} $SY = (\text{Div}+\text{Buy})/ME$ is short-duration by construction: a higher current cash return necessarily places a smaller share of value in the distant tail.\footnote{A dividend-only variant ($SY_{\text{div}} = \text{Div}/ME$) is computed as a sensitivity check; it correlates with $SY_{\text{gross}}$ at Spearman~$\rho \approx 0.98$ and is therefore omitted from the main panel as redundant.} \emph{Book-to-market} $B/M = BE/ME$ is the standard asset-pricing proxy: high-$B/M$ firms derive more value from assets in place than from growth options and are therefore short-duration \citep{gonccalves2021short}. An expected-payback-period (EPP) variant of \citet{dechow2004implied}, defined as the years until cumulative forecast cash flows equal current market equity with ROE and book-equity growth projected via AR(1) processes, is also computed but is omitted from the main proxy panel because it correlates with $B/M$ at Spearman~$\rho \approx -0.96$ (effectively redundant); diagnostics are reported in Appendix~\ref{app:fcstd_details}.
+
+NpD and FcstD increase in duration, whereas $E/P$, $SY$, and $B/M$ are inverse measures. To make the duration-channel prediction directly comparable across all five proxies, the latter three enter the regressions of Section~\ref{sec:meth_eventstudy} with reversed sign (denoted $-E/P$, $-SY$, $-B/M$), so that every proxy's $\beta^{MP}$ is predicted to be negative under the duration channel. Because $-B/M$ correlates with the book-to-market control at Pearson~$\approx 0.88$, the BM control is dropped when $-B/M$ is the proxy of interest; the other four proxies retain the full control set.
+
+
+% ════════════════════════════════════════════════════════════════════
+\subsection{Firm-Level Event-Study Design}
+\label{sec:meth_eventstudy}
+
+\paragraph{Event panel and matching.}
+The unit of observation is a firm--event pair $(i,s)$. For each Governing Council meeting~$s$, the panel includes all non-financial Euro~500 firms~$i$ with a non-missing abnormal return on date~$s$.\footnote{Financials are excluded for the reason given in Section~\ref{sec:data_equity}: bank and insurer equity returns load on rate changes through the net-interest-margin channel, with sign opposite to the duration channel of interest \citep{ampudia2022monetary}.} Duration measures and balance-sheet controls (leverage, book-to-market) are merged as of the event date with a 365-day backward lookback, so all regressors are predetermined. Market capitalisation is measured monthly and merged as of the event date. All duration measures and controls are standardised to zero mean and unit sample standard deviation (\textit{ddof}$=1$) within the annual cross-section of the predetermined regressor (i.e., the prior calendar year for an event in year~$y$); coefficients are therefore comparable across measures and reflect variation relative to the contemporaneous peer group.
+
+\paragraph{Regression specification.}
+The dependent variable $AR_{i,s}$ is the market-adjusted abnormal return $r_{i,s} - r_{m,s}$ (Section~\ref{sec:data_equity}). Results are reported for both the event-day return $AR_{i,s}^{(0)}$ and the two-day cumulative return $AR_{i,s}^{(0,1)}$, accommodating delayed price adjustment. Each specification takes the form
+\begin{equation}
+\label{eq:model_master}
+AR_{i,s} = \alpha_s + \sum_k \beta^{k} S_s^k D_{i,s} + \sum_k S_s^k \mathbf{Z}_{i,s}' \boldsymbol{\phi}_k + \delta' S_s + \varepsilon_{i,s},
+\end{equation}
+where $S_s^k$ ($k \in \{MP, Info\}$) are the two shock components (approximately orthogonal; Pearson~$0.005$), $D_{i,s}$ is the standardised duration measure, $\mathbf{Z}_{i,s}$ collects the firm-level controls (which enter only through their shock interactions in Models~1--5; Model~6 augments Model~4 with standalone main effects), $\alpha_s = \alpha$ in Models~1--3 and~5, and $\alpha_s = \mu_s$ (event fixed effects) in Models~4 and~6.\footnote{In Models~4 and~6 the raw shock levels $\delta' S_s$ are absorbed by $\mu_s$, so identification comes entirely from cross-firm variation in duration within a given event date, the most stringent identification in the set.} The coefficient of interest is $\beta^{MP}$: a negative estimate implies that long-duration firms decline more after a contractionary surprise, consistent with the discounting channel. The information-shock coefficient $\beta^{Info}$ serves as a placebo comparison: if the duration effect operates through discount rates, it should be concentrated in the monetary-policy component. Standard errors are clustered by event date throughout; two-way clustering by event date and firm is reported as a robustness check.
+
+\paragraph{Nested model specifications.}
+The six nested specifications progressively tighten identification by adding controls and event fixed effects, as summarised in Table~\ref{tab:nested_models}. Model~2 adds beta interactions to control for systematic risk exposure; Model~3 adds size and leverage, the standard cross-sectional controls in the equity-duration literature; Models~4 and~5 add book-to-market interactions. Model~5 retains the no-fixed-effects identification of Models~1--3 so that the M3$\to$M5 step isolates the BM contribution and the M4$\to$M5 comparison isolates the event-fixed-effects contribution under identical controls. Model~6 augments Model~4 with standalone main effects of $\beta$, size, leverage, and B/M. The conventional Gürkaynak/Sack/Swanson, Nakamura/Steinsson and Jaroci\'nski/Karadi specification (M1--M5) leaves these out, and M6 verifies that the duration--shock coefficient is not absorbing any unconditional cross-sectional return pattern in the controls.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{\textsc{Nested Model Specifications}}
+\label{tab:nested_models}
+\begin{tabular}{lcccccc}
+\toprule
+ & M1 & M2 & M3 & M4 & M5 & M6 \\
+\midrule
+Beta interactions & --- & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+Size, leverage interactions & --- & --- & \checkmark & \checkmark & \checkmark & \checkmark \\
+Book-to-market interactions & --- & --- & --- & \checkmark & \checkmark & \checkmark \\
+Main effects & --- & --- & --- & --- & --- & \checkmark \\
+Event fixed effects & --- & --- & --- & \checkmark & --- & \checkmark \\
+Raw shock levels & \checkmark & \checkmark & \checkmark & absorbed & \checkmark & absorbed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ════════════════════════════════════════════════════════════════════
+\subsection{Index-Level Regressions}
+\label{sec:meth_index}
+
+I complement the firm-level design with time-series regressions at the aggregate index level. The unit of observation is a single ECB event~$t$; the dependent variable is the Euro~500 total market return, both event-day $R_{0,t}$ and two-day cumulative $R_{0,1,t}$.\footnote{$R_{0,1,t}$ is computed multiplicatively, $(1+R_{0,t})(1+R_{1,t})-1$, since the index series is a raw total return rather than an abnormal return.}
+
+\paragraph{Aggregate market duration.}
+Firm-level duration observations cluster at fiscal year-end dates, with most Euro~500 constituents reporting at December year-end but a non-trivial cohort reporting at other quarters.\footnote{Quarterly aggregation therefore produces a mechanically noisy series, with high-coverage Q4 quarters alternating with low-coverage off-December quarters.} I therefore aggregate to annual frequency,
+\begin{equation}
+\label{eq:agg_duration}
+\overline{NpD}_y = \frac{\sum_{i \in \mathcal{N}_y} ME_{i,y} \cdot NpD_{i,y}}{\sum_{i \in \mathcal{N}_y} ME_{i,y}}\,,
+\end{equation}
+where $\mathcal{N}_y$ is the set of non-financial Euro~500 constituents with non-missing duration in year~$y$. Value-weighting matches the construction of the dependent index return; equal-weighting would mis-measure the duration exposure of the marginal euro invested. Each event in calendar year~$y$ is matched to $\overline{NpD}_{y-1}$, ensuring the regressor is strictly predetermined.\footnote{The effective calendar distance between regressor and event varies within the year (zero for events in January, nearly twelve months for events in December), but the specifications below are identified from between-year variation, so this within-year heterogeneity is innocuous. NpD is the primary aggregate measure; FcstD enters as a parallel robustness specification.}
+
+\paragraph{Continuous interaction and regime-split design.}
+The baseline is
+\begin{equation}
+\label{eq:index_reg}
+R_{w,t} = a + b_1 ShockMP_t + b_2 ShockInfo_t + b_3 ShockMP_t \cdot \overline{NpD}_{y(t)-1} + b_4 ShockInfo_t \cdot \overline{NpD}_{y(t)-1} + u_t\,,
+\end{equation}
+where $w \in \{0, (0,1)\}$ indexes the return window, $y(t)$ is the calendar year of event~$t$, and $\overline{NpD}_{y(t)-1}$ is standardised across the annual panel to zero mean and unit sample standard deviation (\textit{ddof}$=1$). A negative $b_3$ is consistent with the duration channel. Model~2 adds year fixed effects. Standard errors use the heteroscedasticity-consistent (HC1) estimator throughout; the heteroscedasticity- and autocorrelation-consistent (HAC) estimator with one lag is reported as a diagnostic, since events within the same calendar year share an identical regressor value and may exhibit residual autocorrelation that HC1 does not account for.
+
+With one observation per event, $b_3$ is identified from between-year variation in a slowly-moving aggregate series, effectively a handful of standard deviations over two decades, rather than several hundred firm-level observations per event; $b_3$ is therefore expected to be small and imprecisely estimated, a structural feature of the aggregation rather than evidence against the channel. The aggregate also cannot cleanly separate the discount-rate channel from a debt-maturity or refinancing channel that may load onto $\overline{NpD}_{y-1}$ through its correlation with the composition of the Euro~500, so index-level evidence should be read as complementary to, not a substitute for, the cross-sectional firm-level identification. I therefore complement the continuous interaction with a discrete regime split: events are partitioned by whether $\overline{NpD}_{y(t)-1}$ lies above or below the sample median, and within each regime,
+\begin{equation}
+\label{eq:index_regime}
+R_{0,1,t} = \alpha^g + \gamma_1^g ShockMP_t + \gamma_2^g ShockInfo_t + \varepsilon_t^g\,, \qquad g \in \{\text{High}, \text{Low}\}\,.
+\end{equation}
+The object of interest is the High-minus-Low difference $\Delta\gamma_1 \equiv \gamma_1^{\text{High}} - \gamma_1^{\text{Low}}$: does the Euro~500 react differently to a shock in long-duration versus short-duration market states? The regime design is less sensitive to measurement error in $\overline{NpD}_{y-1}$ and easier to interpret across the two disjoint states. Inference on $\Delta\gamma_1$ uses the Welch-type pooled standard error $\sqrt{(SE^{\text{High}})^2 + (SE^{\text{Low}})^2}$, treating the regime samples as independent.\footnote{A pooled interaction regression with a $\text{HighD}$ dummy yields an exactly equivalent point estimate under a common error variance and is numerically similar in this sample; the separate-regime form is retained for interpretive transparency.}
+
+\paragraph{Robustness framework.}
+Four checks complement the baseline: (i)~year-over-year changes $\Delta\overline{NpD}_{y-1}$ replace the level; (ii)~rolling 60-month windows re-estimate $\Delta\gamma_1$ to gauge temporal stability;\footnote{Each window contains only five distinct regressor values, so individual point estimates are directional rather than precise.} (iii)~alternative regime thresholds (P33/P67 and P25/P75) drop the middle of the distribution to sharpen the contrast; and (iv)~a further-lagged $\overline{NpD}_{y-2}$ removes residual simultaneity. Extension~A in the results section additionally splits the sample at the GFC, zero lower bound (ZLB), and COVID structural breaks.
