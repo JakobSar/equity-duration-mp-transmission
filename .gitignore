@@ -3,7 +3,6 @@ data/
 literature/**/*.pdf
 literature/Goncalves_2021*/
 EURO500 Dashboard/
-_archive/
 
 # Python
 .venv*/
