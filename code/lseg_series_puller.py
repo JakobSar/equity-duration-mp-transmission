@@ -702,6 +702,12 @@ class StandardSeriesPuller:
                             last_err = e
                             msg = str(e)
                             is_rl = _is_rate_limit_message(msg)
+                            if is_rl:
+                                # Remember that this company hit the API quota: a
+                                # rate-limited pull returns no data for reasons that
+                                # have nothing to do with the identifier, so it must
+                                # never be recorded as a bad id.
+                                self._hit_rate_limit = True
                             if is_rl and (r + 1 == n_attempts):
                                 fld = ",".join([str(f) for f in field_list])
                                 print(
@@ -866,6 +872,7 @@ class StandardSeriesPuller:
                     panel["pull_id"] = pd.NA
 
                     attempted_ids: list[str] = []
+                    self._hit_rate_limit = False
                     cands = company_candidates_map.get(str(firm_id), [])
                     cand_used = 0
 
@@ -914,7 +921,12 @@ class StandardSeriesPuller:
                     total_unresolved += unresolved
 
                     if unresolved > 0:
-                        reason = "no_data_all_candidates" if resolved == 0 else "partial_missing_after_fallback"
+                        # A company that ran into the API quota is not a bad id:
+                        # downgrade the reason so it stays eligible for a retry.
+                        if resolved == 0 and getattr(self, "_hit_rate_limit", False):
+                            reason = "rate_limited_retry_later"
+                        else:
+                            reason = "no_data_all_candidates" if resolved == 0 else "partial_missing_after_fallback"
                         miss = panel[panel[self.primary_col].isna()][["firm_id", "date"]].copy()
                         miss["reason"] = reason
                         miss["n_candidates"] = len(cands)

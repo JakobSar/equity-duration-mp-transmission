@@ -1,0 +1,31 @@
+# Backups created before risky edits (.bak_pre_<reason>_<timestamp>).
+# These are working copies, not history: git is the version record once a file
+# is committed. Keep them on disk while a change is still being verified, then
+# delete them -- they must never enter the repository.
+*.bak
+*.bak_*
+*.orig
+*.rej
+
+# Notebook checkpoints and kernel caches
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment and local tooling config
+.venv*/
+.envrc
+.direnv/
+.jupyter_config/
+.vscode/
+
+# Assistant config and OS cruft
+.claude/
+CLAUDE.md
+.DS_Store
+
+# Scratch files from ad-hoc checks (keep analysis in the notebooks)
+test.py
+scratch*.py
+tmp_*.py
