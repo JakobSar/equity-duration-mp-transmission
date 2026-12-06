@@ -36,3 +36,6 @@ CLAUDE.md
 paper/*.pdf
 slides/*.pdf
 *.html
+
+# Working files written by Claude (backups, transfers)
+Claude outputs/
