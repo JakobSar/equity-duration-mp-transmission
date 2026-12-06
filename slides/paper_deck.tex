@@ -82,8 +82,7 @@
 \title{Equity Duration and the Transmission of ECB Monetary Policy}
 \subtitle{Firm-Level Evidence from the Euro 500}
 \author{Jakob Sarrazin}
-\institute{University of Mannheim\\
-  Supervised by Prof.\ Andrej Mijakovic}
+\institute{}
 \date{\today}
 
 % ─────────────────────────────────────────────────────────────────────────────
@@ -130,140 +129,193 @@
 % ─────────────────────────────────────────────────────────────────────────────
 \section{1. Motivation and Contribution}
 
-%--- Frame: Motivation ---
-\begin{frame}{1. Motivation: How Does Monetary Policy Reach Stock Prices?}
+%--- Frame: Motivation I (steps 1-2) ---
+\begin{frame}{1. Motivation: The Discount-Rate Channel}
 \begin{columns}[T]
-\column{0.54\textwidth}
+\column{0.49\textwidth}
 \small
-\textbf{The textbook channel} \mynote{(Gordon growth model)}
-\vspace{-0.25cm}
+\textbf{1. The textbook channel} \mynote{(Gordon growth model)}
+\vspace{-0.2cm}
 \[
 P=\frac{D}{r-g}
 \qquad
 \text{\scriptsize $P$ price, $D$ dividend, $r$ discount rate, $g$ growth}
 \]
-\vspace{-0.55cm}
-\begin{itemize}\setlength{\itemsep}{0pt}
-  \item A rate surprise raises $r$, so $P$ falls. Firms with a small $r-g$ (cash flows far out) lose more in \%
+\vspace{-0.5cm}
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item A rate surprise raises $r$, so $P$ falls
+  \item Firms with a small $r-g$ have their cash flows far out and lose more in \%
 \end{itemize}
-\vspace{-0.1cm}
-\textbf{Does it operate?}
-\vspace{-0.2cm}
-\begin{itemize}\setlength{\itemsep}{0pt}
-  \item Old view: equity premium, not rates \mynote{(Bernanke \& Kuttner 2005)}
-  \item New view: the risk-free yield curve \mynote{(Nagel \& Xu 2024)}
-\end{itemize}
-\vspace{-0.1cm}
-\textbf{But it depends on why rates move}
-\vspace{-0.2cm}
-\begin{itemize}\setlength{\itemsep}{0pt}
-  \item Only ``pure discounting'' moves valuations \mynote{(Gormsen \& Lazarus 2026)}
-  \item Announcements mix policy and economic news \mynote{(Jaroci\'nski \& Karadi 2020)}
-\end{itemize}
-
-\column{0.45\textwidth}
 \vspace{0.1cm}
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & \textbf{Short duration} & \textbf{Long duration}\\
+\midrule
+$r-g$ before & 5.00\% & 2.00\%\\
+$r$ rises by 0.25 pp & 5.25\% & 2.25\%\\
+Change in $P$ & $-4.8\%$ & $-11.1\%$\\
+\bottomrule
+\end{tabular}}
+
+\column{0.49\textwidth}
+\small
+\textbf{2. Does it operate?}\\[4pt]
 \begin{tikzpicture}
-\node[abox, text width=1.75cm, minimum height=1.5cm] (b2) at (0,0)
-  {\footnotesize\textbf{Growth\\news}\\[2pt]\scriptsize rate and cash flows offset};
-\node[rbox, text width=1.75cm, minimum height=1.5cm, left=0.25cm of b2] (b1)
-  {\footnotesize\textbf{Pure\\discounting}\\[2pt]\scriptsize price falls with duration};
-\node[pbox, text width=1.75cm, minimum height=1.5cm, right=0.25cm of b2] (b3)
-  {\footnotesize\textbf{Risk /\\uncertainty}\\[2pt]\scriptsize sign unclear};
-\node[gbox, text width=6.1cm, minimum height=0.7cm, above=0.5cm of b2] (a)
-  {\textbf{ECB rate surprise}};
-\draw[arr] (a.south) -- ++(0,-0.22) -| (b1.north);
-\draw[arr] (a.south) -- (b2.north);
-\draw[arr] (a.south) -- ++(0,-0.22) -| (b3.north);
-\node[tbox, text width=6.1cm, inner sep=5pt, below=0.35cm of b2] (q)
-  {\textbf{Question}\\[2pt]\footnotesize
-   Which part of an ECB surprise reaches stock prices through discounting?\\[2pt]
-   \textbf{Test:} if it is discounting, long-duration firms must fall more, and only for that part of the surprise.};
+  \node[abox, text width=6.6cm, inner sep=5pt, align=left] {%
+    \footnotesize\textbf{Old view: the equity premium.}\\
+    Stocks react to policy surprises mainly through expected excess returns, hardly through the real rate. \mynote{(Bernanke \& Kuttner 2005)}};
+\end{tikzpicture}
+
+\vspace{0.15cm}
+\begin{tikzpicture}
+  \node[rbox, text width=6.6cm, inner sep=5pt, align=left] {%
+    \footnotesize\textbf{New view: the risk-free yield curve.}\\
+    Most of the stock market reaction comes from movements in default-free yields. \mynote{(Nagel \& Xu 2024)}};
+\end{tikzpicture}
+
+\vspace{0.15cm}
+\begin{tikzpicture}
+  \node[gbox, text width=6.6cm, inner sep=5pt, align=left] {%
+    \footnotesize Whether policy reaches stock prices through discounting is an open question again.};
 \end{tikzpicture}
 \end{columns}
 \end{frame}
 
-%--- Frame: This paper ---
+%--- Frame: Motivation II (steps 3-4) ---
+\begin{frame}{1. Motivation: It Depends on Why Rates Move}
+\begin{columns}[T]
+\column{0.47\textwidth}
+\small
+\textbf{3. Not every rate change is discounting}
+\vspace{0.05cm}
+
+\begin{tikzpicture}
+\node[pbox, text width=1.75cm, minimum height=2.05cm, inner sep=3pt] (b2) at (0,0)
+  {\footnotesize\textbf{Risk /\\uncertainty}\\[2pt]\scriptsize sign\\unclear};
+\node[rbox, text width=1.75cm, minimum height=2.05cm, inner sep=3pt, left=0.25cm of b2] (b1)
+  {\footnotesize\textbf{Pure\\discounting}\\[2pt]\scriptsize prices fall with duration};
+\node[abox, text width=1.75cm, minimum height=2.05cm, inner sep=3pt, right=0.25cm of b2] (b3)
+  {\footnotesize\textbf{Growth\\news}\\[2pt]\scriptsize rate and cash flows offset};
+\node[above=0.1cm of b2, text width=6.2cm, align=center, font=\scriptsize\color{UBCgrey}] (th)
+  {\textbf{Theory:} three reasons why rates move (Gormsen \& Lazarus 2026)};
+\node[gbox, text width=2.75cm, minimum height=0.75cm, below=0.55cm of b1, xshift=0.5cm] (s1)
+  {\footnotesize\textbf{Policy shock}\\[-1pt]\scriptsize rates $\uparrow$, stocks $\downarrow$};
+\node[gbox, text width=2.75cm, minimum height=0.75cm, below=0.55cm of b3, xshift=-0.5cm] (s2)
+  {\footnotesize\textbf{Information shock}\\[-1pt]\scriptsize rates $\uparrow$, stocks $\uparrow$};
+\draw[arr] (b1.south) -- (b1.south |- s1.north);
+\draw[arr] (b3.south) -- (b3.south |- s2.north);
+\draw[arr, dashed] (b2.south) -- ++(0,-0.2) -| ([xshift=0.9cm]s1.north);
+\draw[arr, dashed] (b2.south) -- ++(0,-0.2) -| ([xshift=-0.9cm]s2.north);
+\node[below=0.08cm of $(s1.south)!0.5!(s2.south)$, text width=6.2cm, align=center, font=\scriptsize\color{UBCgrey}] (da)
+  {\textbf{Data:} two shocks, told apart by the stock market\\(Jaroci\'nski \& Karadi 2020)};
+\end{tikzpicture}
+\vspace{0.05cm}
+
+{\footnotesize Risk has no shock of its own. It lands in whichever shock moves stocks the same way \mynote{(dashed arrows)}.}
+
+\column{0.5\textwidth}
+\small
+\textbf{4. This gives a test}
+\vspace{0.05cm}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+ & \multicolumn{2}{c}{\emph{defines the shock}} & \emph{prediction}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-4}
+\textbf{Shock} & \textbf{Rates} & \textbf{Stocks} & \textbf{Long-duration firms}\\
+\midrule
+Policy & $\uparrow$ & $\downarrow$ & fall \emph{more} than others\\
+Information & $\uparrow$ & $\uparrow$ & no extra effect\\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.12cm}
+\begin{tikzpicture}
+\node[tbox, text width=6.9cm, inner sep=5pt, align=left] {%
+   \textbf{Question}\\[2pt]\footnotesize
+   Which part of an ECB surprise reaches stock prices through discounting?\\[4pt]
+   \textbf{Test}\\[2pt]
+   Within one announcement: if it is discounting, long-duration firms fall more after a policy shock and not after an information shock.};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+%--- Frame: This paper (step 5) ---
 \begin{frame}{1. This Paper}
 \begin{columns}[T]
 \column{0.48\textwidth}
 \small
-\textbf{What I do}
+\textbf{5. What I do}
 \vspace{-0.2cm}
-\begin{itemize}\setlength{\itemsep}{1pt}
-  \item Construct the \emph{Euro 500}: the 500 largest euro-area firms, 1999--2025
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item Construct the \emph{Euro 500}: the 500 largest euro-area firms each quarter, 1999--2025
   \item Estimate firm-level \emph{net payout duration} (NpD) following Gon\c{c}alves (2021)
-  \item Split 312 ECB announcements into a \emph{policy} and an \emph{information} shock (Jaroci\'nski \& Karadi 2020); add the \emph{long-end} surprise
-  \item Compare firms \emph{within the same announcement}: do long-duration firms react differently, and to which part?
+  \item Use the \emph{policy} and \emph{information} shocks of Jaroci\'nski \& Karadi (2020) for each ECB announcement
+  \item Compare firms \emph{within the same announcement}: do long-duration firms react differently, and to which shock?
 \end{itemize}
 
 \column{0.5\textwidth}
 \small
-\textbf{What I find}\\[4pt]
+\textbf{6. What I find}\\[4pt]
 \begin{tikzpicture}
   \node[rbox, text width=6.9cm, inner sep=4pt, align=left] {%
     \footnotesize\textbf{1. Policy shocks sort firms by duration.}\\
-    ShockMP $\times$ NpD $=-0.0177^{***}$ (two-day return). One SD of duration adds about 9\% to the market's response.};
+    Long-duration firms lose relative to others. The gap builds over the days after the announcement and does not reverse.};
 \end{tikzpicture}
 
 \vspace{0.12cm}
 \begin{tikzpicture}
   \node[abox, text width=6.9cm, inner sep=4pt, align=left] {%
     \footnotesize\textbf{2. Information shocks do not.}\\
-    ShockInfo $\times$ NpD $=+0.0001$ (SE $0.0088$). Equality with the policy coefficient rejected at $p=0.045$.};
+    A rate surprise of the same size that carries news about the economy leaves no duration gradient.};
 \end{tikzpicture}
 
 \vspace{0.12cm}
 \begin{tikzpicture}
   \node[pbox, text width=6.9cm, inner sep=4pt, align=left] {%
-    \footnotesize\textbf{3. Long-rate surprises do.}\\
-    10-year surprise beyond the short end $\times$ NpD $=-0.0285^{***}$, on top of the policy shock. \emph{Preliminary.}};
+    \footnotesize\textbf{3. The effect comes from tightening.}\\
+    Tightening surprises drive the gradient; easing surprises show none.};
 \end{tikzpicture}
 \end{columns}
 
 \vspace{0.2cm}
-{\footnotesize\color{UBCgrey} Also: the policy effect comes from tightening surprises ($-0.0245^{***}$ vs.\ $-0.0013$ for easing).}
+{\footnotesize\color{UBCgrey} Numbers in Section 6 are being updated (corrected duration measure, delisted firms included).}
 \end{frame}
 
-%--- Frame: Contribution ---
+%--- Frame: Contribution (step 7) ---
 \begin{frame}{1. Contribution: What We Learn About Transmission}
-\vspace{-0.05cm}
-\begin{columns}[T]
-\column{0.33\textwidth}
-\makebox[\linewidth][c]{%
-\begin{tikzpicture}
-  \node[tbox, text width=4.2cm, minimum height=3.6cm] {%
-    \textbf{Mechanism}\\[4pt]
-    \footnotesize
-    The duration gradient appears for policy shocks and for long-rate surprises, not for information shocks.\\[4pt]
-    The kind of rate surprise matters, not only its size. The index cannot show this: the two shocks are \emph{defined} by the sign of its reaction.};
-\end{tikzpicture}}
-\column{0.33\textwidth}
-\makebox[\linewidth][c]{%
-\begin{tikzpicture}
-  \node[pbox, text width=4.2cm, minimum height=3.6cm] {%
-    \textbf{Incidence}\\[4pt]
-    \footnotesize
-    A surprise of a given size is not felt evenly across firms.\\[4pt]
-    Firms whose value rests on distant cash flows carry more of the valuation effect, and they do so in tightening episodes.};
-\end{tikzpicture}}
-\column{0.33\textwidth}
-\makebox[\linewidth][c]{%
-\begin{tikzpicture}
-  \node[abox, text width=4.2cm, minimum height=3.6cm] {%
-    \textbf{Measurement}\\[4pt]
-    \footnotesize
-    First net payout duration estimates for euro-area firms.\\[4pt]
-    Level similar to the US, but the cross-section of large euro-area firms is far more compressed: a harder setting in which to find the effect.};
-\end{tikzpicture}}
-\end{columns}
+\small
+\textbf{7. What is new}
+\vspace{0.2cm}
 
-\vspace{0.15cm}
-\makebox[\linewidth][c]{%
-\begin{tikzpicture}
-  \node[gbox, text width=13.6cm, inner sep=5pt] {%
-    \footnotesize\textbf{Implication:} how strongly a given ECB surprise reaches the equity market depends on the duration of the firms in it and on the nature of the surprise. The aggregate, time-varying version of this statement is a motivation here, not an established result.};
-\end{tikzpicture}}
+\textbf{Mechanism}
+\vspace{-0.22cm}
+\begin{itemize}
+  \item A test the aggregate market cannot deliver: the two shocks are \emph{defined} by the index reaction, so only the cross-section can show which one works through discounting
+\end{itemize}
+\vspace{-0.08cm}
+
+\textbf{Incidence}
+\vspace{-0.22cm}
+\begin{itemize}
+  \item Cash-flow timing as a source of firm heterogeneity in transmission, separate from leverage, size and beta
+\end{itemize}
+\vspace{-0.08cm}
+
+\textbf{Measurement}
+\vspace{-0.22cm}
+\begin{itemize}
+  \item A cash-flow-based duration for euro-area firms, built from payouts and a firm-specific discount rate
+\end{itemize}
+
+\vspace{0.1cm}
+\begin{itemize}
+  \item[$\Rightarrow$] What an ECB surprise does to equity valuations depends on the kind of surprise and on the duration of the firms it meets
+\end{itemize}
 \end{frame}
 
 %--- Frame: Literature ---
@@ -287,38 +339,12 @@ Equity duration
   & Net payout duration for euro-area firms, compared with the US estimates\\
 Interest rates and valuations
   & Gormsen \& Lazarus (2026); Hanson \& Stein (2015)
-  & A cross-sectional test of the pure-discounting prediction, including the long end of the yield curve\\
+  & A cross-sectional test of the pure-discounting prediction\\
 Firm heterogeneity in transmission
-  & Ottonello \& Winberry (2020); Jeenas (2023); Ippolito et al.\ (2018)
+  & Ottonello \& Winberry (2020); Jeenas (2023); Ippolito et al.\ (2018); Offner (2026)
   & Cash-flow timing as a dimension separate from leverage, size and beta\\
 \bottomrule
 \end{tabular}}
-\end{frame}
-
-%--- Frame: Offner ---
-\begin{frame}{1. Closest Paper: Offner (2026), ``Equity Duration and Monetary Policy''}
-\centering
-\vspace{-0.25cm}
-{\footnotesize
-\renewcommand{\arraystretch}{1.08}
-\begin{tabular}{@{}p{2.9cm}p{5.2cm}p{5.6cm}@{}}
-\toprule
- & \textbf{Offner (2026)} & \textbf{This paper}\\
-\midrule
-Setting & US, FOMC, 1994--2024 & Euro area, ECB, 1999--2025\\
-Firm-level duration & Analyst long-term growth forecasts (I/B/E/S) & Net payout duration: firm-level cash-flow path and firm-specific discount rate\\
-Shocks & One rate surprise; information-cleaned series as robustness & Policy and information shock enter \emph{jointly}, plus the long-end surprise\\
-Central question & Does duration explain heterogeneity across firm characteristics? & Does the duration gradient depend on the \emph{kind} of rate surprise?\\
-Sign of the surprise & Not examined & Effect concentrated in tightening\\
-Aggregate evidence & Dividend strips: market reacts more when duration is high & Suggestive only\\
-\bottomrule
-\end{tabular}}
-
-\vspace{0.1cm}
-\begin{tikzpicture}
-  \node[gbox, text width=13.4cm, inner sep=4pt] {%
-    \footnotesize\textbf{In one sentence:} Offner shows that duration matters for the response to FOMC surprises; this paper asks \emph{which part} of a central bank surprise duration responds to.};
-\end{tikzpicture}
 \end{frame}
 
 % ─────────────────────────────────────────────────────────────────────────────
