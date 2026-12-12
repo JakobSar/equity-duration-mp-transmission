@@ -27,8 +27,8 @@ Run the notebooks in `code/` in this order; each stage consumes the outputs of t
 3. **Equity duration**
    - `EQDuration_NetPayout.ipynb`: net payout duration, the only duration measure of the paper. Structure of Gonçalves (2021) with an anchored long-run growth rate, a firm-specific long-run payout level and profitability from net income; `DURATION_MODEL = "goncalves"` gives the plain replication.
 4. **Regressions**
-   - `ECBShocks_Equities_Regressions.ipynb`: firm-level regressions on ECB announcements (controls free per announcement, policy-minus-information difference, permutation inference), local projections, placebo tests, robustness, earnings-to-price as the one alternative proxy, and the ordinary-day analysis on Bund-yield changes.
-   - `ECBShocks_Index_Regressions.ipynb`: index-level regressions.
+   - `ECBShocks_Equities_Regressions.ipynb`: firm-level regressions on ECB announcements (controls free per announcement, policy-minus-information difference, permutation inference), local projections, placebo tests, robustness, and the ordinary-day analysis on Bund-yield changes.
+   - `ECBShocks_Index_Regressions.ipynb`: response of the index to the two shocks and its relation to the value-weighted duration of the index.
 
 Shared modules: `project_paths.py` (data root; override with `PROJECT_DATA_DIR`), `lseg_series_puller.py` (LSEG pull engine with caching), `plot_style.py` (figure style).
 
