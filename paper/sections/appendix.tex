@@ -171,6 +171,8 @@ Figure~\ref{fig:stress_bias} examines whether the quality filters disproportiona
 % B. FORECAST DURATION (FcstD) DETAILS
 %══════════════════════════════════════════════════════════════════════
 
+% VERALTET (12.12.2026): FcstD gestrichen. Abschnitt mit \iffalse ... \fi ausgeblendet.
+\iffalse
 \section{FcstD Construction Details}
 \label{app:fcstd_details}
 
@@ -266,6 +268,8 @@ This near-orthogonality is informative rather than a defect. NpD is identified f
 % C. EVENT-STUDY ROBUSTNESS FIGURES
 %══════════════════════════════════════════════════════════════════════
 
+\fi
+
 \section{Event-Study Robustness Figures}
 \label{app:robustness_figures}
 
@@ -276,6 +280,8 @@ This appendix collects the coefficient-plot diagnostics accompanying the robustn
 \subsection{Time Subsamples}
 \label{app:rob_time}
 
+% VERALTET (12.12.2026): keine Grafik mehr, Ergebnis als Zeile in tab_robustness.tex.
+\iffalse
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_time_subsamples}
@@ -287,12 +293,15 @@ This appendix collects the coefficient-plot diagnostics accompanying the robustn
 \textit{Notes.} Model~4 coefficients estimated separately for pre-GFC (before 2008-09-01), post-GFC, pre-QE (before 2015-01-22), post-QE, and post-2010 subsamples.
 \end{minipage}
 \end{figure}
+\fi
 
 
 % ── C.2  Influential events ──────────────────────────────────────
 \subsection{Influential Events}
 \label{app:rob_influential}
 
+% VERALTET (12.12.2026): keine Grafik mehr, Ergebnis als Zeile in tab_robustness.tex.
+\iffalse
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_excl_influential}
@@ -304,12 +313,15 @@ This appendix collects the coefficient-plot diagnostics accompanying the robustn
 \textit{Notes.} Model~4 coefficients before and after excluding the ten ECB meetings with the largest absolute monetary policy surprise.
 \end{minipage}
 \end{figure}
+\fi
 
 
 % ── C.3  Winsorized returns ──────────────────────────────────────
 \subsection{Winsorized Returns}
 \label{app:rob_winsorized}
 
+% VERALTET (12.12.2026): keine Grafik mehr, Ergebnis als Zeile in tab_robustness.tex.
+\iffalse
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_winsorized}
@@ -321,12 +333,15 @@ This appendix collects the coefficient-plot diagnostics accompanying the robustn
 \textit{Notes.} Model~4 coefficients when abnormal returns are winsorized at the 1st and 99th percentiles within each event date.
 \end{minipage}
 \end{figure}
+\fi
 
 
 % ── C.4  CAPM-adjusted AR ────────────────────────────────────────
 \subsection{CAPM-Adjusted Abnormal Returns}
 \label{app:rob_capm}
 
+% VERALTET (12.12.2026): keine Grafik mehr, Ergebnis als Zeile in tab_robustness.tex.
+\iffalse
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_capm_ar}
@@ -338,12 +353,15 @@ This appendix collects the coefficient-plot diagnostics accompanying the robustn
 \textit{Notes.} Model~4 coefficients when the dependent variable is replaced with CAPM-adjusted abnormal returns ($r_{i,t} - r_{f,t} - \hat{\beta}_i (r_{m,t} - r_{f,t})$).
 \end{minipage}
 \end{figure}
+\fi
 
 
 % ── C.5  Long-short portfolio ────────────────────────────────────
 \subsection{Quintile Long-Short Portfolio}
 \label{app:rob_portfolio}
 
+% VERALTET (12.12.2026): keine Grafik mehr, Ergebnis als Zeile in tab_robustness.tex.
+\iffalse
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_portfolio_q20q80}
@@ -355,12 +373,15 @@ This appendix collects the coefficient-plot diagnostics accompanying the robustn
 \textit{Notes.} Nonparametric counterpart to the main regression. A long-short portfolio buys the shortest-duration quintile and sells the longest, and its abnormal return is regressed on $ShockMP$ and $ShockInfo$ with event fixed effects.
 \end{minipage}
 \end{figure}
+\fi
 
 
 % ── C.6  Sign asymmetry ──────────────────────────────────────────
 \subsection{Tightening versus Easing Surprises}
 \label{app:rob_sign}
 
+% VERALTET (12.12.2026): keine Grafik mehr, Ergebnis in regression_results_sign_asymmetry.csv.
+\iffalse
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_sign_asymmetry}
@@ -372,12 +393,15 @@ This appendix collects the coefficient-plot diagnostics accompanying the robustn
 \textit{Notes.} Model~4 coefficients estimated separately on subsamples of meetings with contractionary ($ShockMP > 0$) and expansionary ($ShockMP < 0$) surprises.
 \end{minipage}
 \end{figure}
+\fi
 
 
 % ── C.7  Poor Man's decomposition ────────────────────────────────
 \subsection{Poor-Man's Decomposition}
 \label{app:rob_pm}
 
+% VERALTET (12.12.2026): keine Grafik mehr, Ergebnis als Zeile in tab_robustness.tex.
+\iffalse
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_pm_decomp}
@@ -389,15 +413,17 @@ This appendix collects the coefficient-plot diagnostics accompanying the robustn
 \textit{Notes.} Model~4 coefficients under the alternative poor-man's implementation of the sign restrictions of \citet{jarocinski2020deconstructing}, which assigns the full surprise to the shock component consistent with the observed equity reaction.
 \end{minipage}
 \end{figure}
+\fi
 
 
 % ── C.8  Quintile monotonicity ───────────────────────────────────
 \subsection{Quintile Monotonicity}
 \label{app:rob_quintile}
 
+% VERALTET (12.12.2026): fig_rob_quintile_monotonicity ersetzt durch quintile_responses; Caption und Notes noch alt.
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/fig_rob_quintile_monotonicity}
+\includegraphics[width=0.95\textwidth]{ECBShocks_Equities_Regressions/quintile_responses}
 \caption{\textsc{Duration-Quintile Monotonicity}}
 \label{fig:rob_quintile_monotonicity}
 \vspace{4pt}
@@ -412,6 +438,8 @@ This appendix collects the coefficient-plot diagnostics accompanying the robustn
 % D. ALTERNATIVE DURATION MEASURES: FULL M1-M5 GRID
 %══════════════════════════════════════════════════════════════════════
 
+% VERALTET (12.12.2026): Ersatzmasse gestrichen. Abschnitt mit \iffalse ... \fi ausgeblendet.
+\iffalse
 \section{Alternative Duration Measures: Full M1--M6 Grid}
 \label{app:altmeasure_figures}
 
@@ -463,6 +491,8 @@ The $-SY$ proxy carries a small positive $ShockMP$ coefficient throughout the M1
 % E. INDEX-LEVEL REGRESSION FIGURES
 %══════════════════════════════════════════════════════════════════════
 
+\fi
+
 \section{Index-Level Regression Figures}
 \label{app:index_figures}
 
@@ -475,9 +505,10 @@ This appendix collects the graphical counterparts to the index-level regression 
 
 Figure~\ref{fig:index_dur_ts} plots the value-weighted aggregate net payout duration of the Euro~500 using the one-year-lag convention $\overline{NpD}_{y(t)-1}$ described in Section~\ref{sec:meth_index}. The series moves gradually over the sample, which is the motivation for the regime-split design: effective identifying variation is a handful of standard deviations over two decades rather than several hundred firm-level observations per event.
 
+% VERALTET (12.12.2026): plot_market_duration_timeseries ersetzt durch market_duration_over_time; Caption und Notes noch alt.
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{ECBShocks_Index_Regressions/plot_market_duration_timeseries}
+\includegraphics[width=0.95\textwidth]{ECBShocks_Index_Regressions/market_duration_over_time}
 \caption{\textsc{Euro~500 Aggregate Net Payout Duration}}
 \label{fig:index_dur_ts}
 \vspace{4pt}
@@ -494,9 +525,10 @@ Figure~\ref{fig:index_dur_ts} plots the value-weighted aggregate net payout dura
 
 Figure~\ref{fig:index_thresholds} visualises the $\Delta\gamma_1$ High-minus-Low differences at the three regime thresholds reported in Table~\ref{tab:index_robustness_summary} and discussed in Section~\ref{sec:res_index}: $-0.083$ at the median split ($t = -0.91$), $-0.117$ at P33/P67 ($t = -1.07$), and $-0.242$ at P25/P75 ($t = -2.83$, $p = 0.005$). The dose-response is monotone: tighter thresholds that drop the middle of the duration distribution widen the difference and sharpen its statistical precision.
 
+% VERALTET (12.12.2026): plot_threshold_robustness ersetzt durch index_response_by_duration_regime; Caption und Notes noch alt.
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\textwidth]{ECBShocks_Index_Regressions/plot_threshold_robustness}
+\includegraphics[width=0.85\textwidth]{ECBShocks_Index_Regressions/index_response_by_duration_regime}
 \caption{\textsc{High-minus-Low $\Delta\gamma_1$ Across Alternative Regime Thresholds}}
 \label{fig:index_thresholds}
 \vspace{4pt}
@@ -513,6 +545,8 @@ Figure~\ref{fig:index_thresholds} visualises the $\Delta\gamma_1$ High-minus-Low
 
 Figure~\ref{fig:index_rolling} plots the rolling 5-year window $\Delta\gamma_1$ with structural-break markers at the Global Financial Crisis and the onset of ECB quantitative easing. With annual duration, each 60-month window contains only five distinct regressor values, so individual points should be read as directional rather than precise. The figure is nonetheless the direct visual counterpart to the rolling-window row of Table~\ref{tab:index_robustness_summary} and motivates the subperiod analysis in Table~\ref{tab:index_subperiod}.
 
+% VERALTET (12.12.2026): nicht mehr gerechnet, kein Ersatz.
+\iffalse
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{ECBShocks_Index_Regressions/plot_rolling_regime_delta}
@@ -524,6 +558,7 @@ Figure~\ref{fig:index_rolling} plots the rolling 5-year window $\Delta\gamma_1$ 
 \textit{Notes.} 60-month rolling window estimates of the High-minus-Low regime difference $\Delta\gamma_1$ on $R_{0,1}$, plotted at the window end date. Shaded regions separate sign-consistent (green, $\Delta < 0$) from sign-inconsistent (red, $\Delta > 0$) windows. Vertical dotted lines mark the GFC cut (September~2008) and QE onset (January~2015).
 \end{minipage}
 \end{figure}
+\fi
 
 
 % ── E.4  Subperiod regime analysis ──────────────────────────────
@@ -532,6 +567,8 @@ Figure~\ref{fig:index_rolling} plots the rolling 5-year window $\Delta\gamma_1$ 
 
 Figure~\ref{fig:index_subperiod_delta} visualises the subperiod evidence reported in Table~\ref{tab:index_subperiod}. Each pair of bars shows the High-minus-Low $\Delta\beta$(ShockMP) in the pre- and post-cut halves of the three structural breaks (GFC, ZLB, COVID). The pattern is sharp: all three post-cut deltas are significantly negative ($-0.350$ post-GFC, $-0.232$ post-ZLB, $-0.277$ post-COVID), while the pre-cut counterparts cluster near zero and are statistically indistinguishable from it. The post-crisis localisation discussed in Section~\ref{sec:res_index} is therefore visible at every structural break in the sample.
 
+% VERALTET (12.12.2026): nicht mehr gerechnet, kein Ersatz.
+\iffalse
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{ECBShocks_Index_Regressions/subperiod_regime_delta}
@@ -543,3 +580,4 @@ Figure~\ref{fig:index_subperiod_delta} visualises the subperiod evidence reporte
 \textit{Notes.} Pre- vs.\ post-cut High-minus-Low regime differences on $R_{0,1}$ at the three structural breaks: GFC (September~2008), ZLB (January~2014), and COVID (March~2020). Bar colour indicates sign (green for the predicted negative sign, red otherwise); whiskers denote 95\% confidence intervals from the Welch-type pooled standard error. See Table~\ref{tab:index_subperiod} for numerical values.
 \end{minipage}
 \end{figure}
+\fi
